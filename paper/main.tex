@@ -49,7 +49,7 @@ Combining these two bounds by pigeonhole ($p + q \le 6 \implies q \le 2$ or $p \
 \theta_{\max}(\PSD_5 + \NN_5) = \gamma_5 = \theta_{\max}(\PSD_6 + \NN_6) = \gamma_6 = \arccos\!\left(-\frac{5 + \sqrt{5}}{10}\right),
 \]
 with every antipodal pair in $\PSD_5 + \NN_5$ and $\PSD_6 + \NN_6$ necessarily pure.
-Finally, we prove that this plateau strictly breaks by $n = 8$ using the weighted Wagner graph (M\"obius ladder) $M_8(a^*)$, which already surpasses the $10$-vertex Petersen graph, and we compute the exact maximal angle in $\COP_5$ from the Horn matrix ($\arccos(-\sqrt{7/15})$) and from the entire symmetric Hildebrand family via Moreau decomposition.
+Finally, we prove that this plateau strictly breaks by $n = 8$ using the weighted Wagner graph (M\"obius ladder) $M_8(a^*)$, which already surpasses the $10$-vertex Petersen graph, establish that both all-dimension spectral bounds are parameter-sharp, and compute the exact maximal angle in $\COP_5$ from the Horn matrix ($\arccos(-\sqrt{7/15})$) and from the entire symmetric Hildebrand family via Moreau decomposition, proving that no strictly non-$(\PSD_5 + \NN_5)$ symmetric Hildebrand matrix can belong to an antipodal pair of $\COP_5$.
 All algebraic certificates are independently verified with exact zero-float arithmetic in Python, $60$-digit high-precision arithmetic, and a constructive Init-only Lean~4.36.0 formalization.
 \end{abstract}
 
@@ -81,8 +81,9 @@ They also proved $\gamma_3 = \gamma_4 = 3\pi/4$, exhibited the $5$-cycle lower b
 \item What are the exact values of $\theta_n$, $\theta_{\max}(\PSD_n + \NN_n)$, and $\gamma_n$ for finite $n > 2$?
 \end{enumerate}
 Progress since 2015 has been incremental and dimension-specific.
-Using signomial geometric programming and Lagrange multipliers, Zhang \cite{Zhang2021} proved $\gamma_5 = \arccos(-(5+\sqrt{5})/10)$ and noted that $\theta_{\max}(\PSD_n + \NN_n)$ and $\theta_n$ remained open even for $n = 3$.
-Very recently, Gourion \cite{Gourion2025} established $\theta_3 = 3\pi/4$ and classified all antipodal pairs in $\COP_3$ via a ten-page case analysis, explicitly remarking that his proof does not generalize and that even $n = 4$ would require at least sixteen difficult cases, while $\gamma_n$ for $n \ge 6$ remained unknown.
+While critical-angle theory for pairs of cones was systematically developed by Iusem and Seeger \cite{IusemSeeger2005} and Seeger and Sossa \cite{SeegerSossa2016a,SeegerSossa2016b}, no general identity for the maximal angle of a Minkowski sum of two acute cones was established.
+Using signomial geometric programming and Lagrange multipliers, Zhang \cite[Section~4, p.~708]{Zhang2021} proved $\gamma_5 = \arccos(-(5+\sqrt{5})/10)$ and noted that $\theta_{\max}(\PSD_n + \NN_n)$ and $\theta_n$ remained open even for $n = 3$.
+Very recently, Gourion \cite[p.~11]{Gourion2025} established $\theta_3 = 3\pi/4$ and classified all antipodal pairs in $\COP_3$ via a ten-page case analysis, explicitly remarking that his proof does not generalize and that even $n = 4$ would lead to ``no less than $16$ cases to analyze, with not much of them being easy,'' while $\gamma_n$ for $n \ge 6$ remained unknown.
 
 \subsection{Summary of Main Results}
 
@@ -102,10 +103,11 @@ Combined with Moreau's orthogonal decomposition, it forces every maximizer $(P^*
 As corollaries, we obtain a five-line reproof of $\theta_3 = 3\pi/4$ \cite{Gourion2025}, the new exact evaluation $\theta_4 = 3\pi/4$, and a complete classification of all antipodal pairs in $\COP_4$, including a one-parameter family of strictly mixed ($2 \oplus 2$ block-diagonal) antipodal pairs that cannot exist for $n \le 3$ (Corollary~\ref{cor:c3-c4}).
 
 \item \textbf{All-dimension rank-$2$ bound via a degree-$7$ trigonometric majorant (Theorem~\ref{thm:rank2}).}
-For every $n \ge 2$ and every $P \in \PSD_n \setminus \{0\}$ with $\rank(P) \le 2$ (equivalently, every $N \in \NN_n \setminus \{0\}$ with at most $2$ negative eigenvalues),
+For every $n \ge 2$ and every $P \in \PSD_n \setminus \{0\}$ with $\rank(P) \le 2$,
 \[
-\frac{\|P_-\|_F}{\|P\|_F} \le c_5 := \frac{5 + \sqrt{5}}{10} = \sqrt{\frac{3 + \sqrt{5}}{10}}.
+\frac{\|P_-\|_F}{\|P\|_F} \le c_5 := \frac{5 + \sqrt{5}}{10} = \sqrt{\frac{3 + \sqrt{5}}{10}},
 \]
+which implies $s^-(N)/\|N\|_F^2 \le c_5^2$ for every $N \in \NN_n \setminus \{0\}$ with at most $2$ negative eigenvalues.
 The proof reduces the rank-$2$ Gram ratio to a quadratic functional on $S^1$ and certifies it globally via an explicit five-term degree-$7$ cosine polynomial over $\Q(\sqrt{5})$ whose factored quotients have strictly positive degree-$4$ and degree-$5$ Bernstein coefficients.
 
 \item \textbf{All-dimension $p \le 3$ spectral bound (Theorem~\ref{thm:p3}).}
@@ -126,8 +128,29 @@ We then show that the plateau strictly breaks by $n = 8$: the weighted Wagner gr
 \gamma_8 \ge \arccos\!\left(-\sqrt{\frac{7 + \sqrt{25 - 16\sqrt{2}}}{16}}\right) \approx 136.9363^\circ > \arccos\!\left(-\sqrt{\frac{8}{15}}\right) > \gamma_6,
 \]
 already surpassing the $10$-vertex Petersen graph (Proposition~\ref{prop:wagner8}).
-Finally, we compute the exact maximal angle in $\COP_5$ from the Horn matrix ($\arccos(-\sqrt{7/15}) \approx 133.0887^\circ$) and from the entire symmetric Hildebrand extreme-ray family $S(t)$ via explicit Moreau projections onto $\CP_5$ (Proposition~\ref{prop:horn-hildebrand}).
+Finally, we compute the exact maximal angle in $\COP_5$ from the Horn matrix ($\arccos(-\sqrt{7/15}) \approx 133.0887^\circ$) and from the entire symmetric Hildebrand extreme-ray family $S(t)$ via explicit Moreau projections onto $\CP_5$ (Proposition~\ref{prop:horn-hildebrand}), showing that no strictly non-$(\PSD_5 + \NN_5)$ symmetric Hildebrand matrix can belong to an antipodal pair of $\COP_5$.
 \end{enumerate}
+
+Table~\ref{tab:summary} summarizes the known and newly established exact values and bounds through order $n = 8$.
+
+\begin{table}[t]
+\centering
+\caption{Exact values and bounds for $\gamma_n = \theta_{\max}(\PSD_n, \NN_n)$, $\theta_{\max}(\PSD_n + \NN_n)$, and $\theta_n = \theta_{\max}(\COP_n)$ through order $8$.}
+\label{tab:summary}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$n$ & $\gamma_n = \theta_{\max}(\PSD_n + \NN_n)$ & $\theta_n = \theta_{\max}(\COP_n)$ & Antipodal pairs in $\PSD_n + \NN_n$ & Source \\
+\midrule
+$2$ & $3\pi/4$ ($135^\circ$) & $3\pi/4$ & All pure & \cite{HiriartUrrutySeeger2010} \\
+$3$ & $3\pi/4$ ($135^\circ$) & $3\pi/4$ & All pure & \cite{GoldbergShakedMonderer2014,Gourion2025}, Cor.~\ref{cor:c3-c4} \\
+$4$ & $3\pi/4$ ($135^\circ$) & $3\pi/4$ & Pure + $2\oplus 2$ family \eqref{eq:c4-mixed} & \cite{GoldbergShakedMonderer2014}, Cor.~\ref{cor:c3-c4} \\
+$5$ & $\arccos(-c_5)$ ($136.3531^\circ$) & $\ge \gamma_5$ (open) & All pure & \cite{Zhang2021}, Thm.~\ref{thm:gamma6} \\
+$6$ & $\arccos(-c_5)$ ($136.3531^\circ$) & $\ge \gamma_6$ (open) & All pure & Thm.~\ref{thm:gamma6} \\
+$7$ & $\ge \gamma_6$ (open) & $\ge \gamma_7$ (open) & Pure if $\gamma_7 = \gamma_5$ & Thm.~\ref{thm:block-decoupling}, Rem.~\ref{rem:open} \\
+$8$ & $\ge 136.9363^\circ > \gamma_6$ & $\ge \gamma_8$ (open) & Open & Prop.~\ref{prop:wagner8} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Maximal Angles of Sums of Acute Cones}\label{sec:acute-sum}
 
@@ -209,17 +232,23 @@ which is equivalent to $u + v = 0$, i.e.\ (iii).
 Conversely, if unit vectors $X = p_1 + n_1$ and $Y = p_2 + n_2$ satisfy (i) through (iv), then $2 = \|X\|^2 + \|Y\|^2 = \|p_1\|^2 + \|n_1\|^2 + \|p_2\|^2 + \|n_2\|^2 + 2(u + v) = 2(\|p_1\|^2 + \|p_2\|^2)$, whence $\|p_1\|^2 + \|p_2\|^2 = 1$ and $-\langle X, Y \rangle = -\langle p_1, n_2 \rangle - \langle p_2, n_1 \rangle = c(\|p_1\|^2 + \|p_2\|^2) = c$.
 \end{proof}
 
-\begin{remark}[Sharpness of hypotheses]\label{rem:sharp-hyp}
-Both hypotheses in Theorem~\ref{thm:acute-sum} are essential.
-First, without acuteness, take in $\R^2$ the obtuse cone $K_1 = \mathrm{cone}\{(1,0), (-\cos 20^\circ, \sin 20^\circ)\}$ (internal angle $160^\circ$) and $K_2 = \R_+(0,-1)$: then $\theta_{\max}(K_1, K_2) = 110^\circ > 90^\circ$ ($c > 0$), yet $\theta_{\max}(K_1 + K_2) = 160^\circ > 110^\circ$.
+\begin{remark}[Sharpness of hypotheses and failure for three cones]\label{rem:sharp-hyp}
+All hypotheses in Theorem~\ref{thm:acute-sum} are essential.
+First, without acuteness, let $K_1 \subset \R^2$ be the obtuse cone generated by $(1,0)$ and $(-\cos 20^\circ, \sin 20^\circ)$ (opening angle $160^\circ$), together with $K_2 = \R_+(0,-1)$: then $\theta_{\max}(K_1, K_2) = 110^\circ > 90^\circ$ ($c = \sin 20^\circ > 0$), yet the three generator gaps around $S^1$ are $160^\circ$, $110^\circ$, and $90^\circ$ (all strictly below $180^\circ$), so $K_1 + K_2 = \R^2$ and $\theta_{\max}(K_1 + K_2) = 180^\circ > 110^\circ$.
+Even if $K_1 + K_2$ is required to remain pointed, taking $K_1$ to be the cone generated by $(1,0)$ and $(-\cos 30^\circ, \sin 30^\circ)$ (opening angle $150^\circ$) and $K_2 = \R_+(0, 1)$ gives $\theta_{\max}(K_1, K_2) = 90^\circ$ ($c = 0$), while $K_1 + K_2 = K_1$ is pointed with $\theta_{\max}(K_1 + K_2) = 150^\circ > 90^\circ$.
 Second, without $c \ge 0$, take the acute cones $K_1 = \R_+^2$ and $K_2 = \R_+(1,1)$ in $\R^2$: then $\theta_{\max}(K_1, K_2) = 45^\circ$ ($c = -1/\sqrt{2} < 0$), yet $K_1 + K_2 = K_1$ has $\theta_{\max}(K_1 + K_2) = 90^\circ > 45^\circ$.
+Third, Theorem~\ref{thm:acute-sum} is specific to two cones and fails for sums of three acute cones: three rays at $120^\circ$ spacing in $\R^2$ are individually acute with every pairwise angle equal to $120^\circ$, yet their sum is all of $\R^2$ with maximal angle $180^\circ$.
 \end{remark}
 
 \section{Resolution for \texorpdfstring{$\PSD_n + \NN_n$}{P\_n + N\_n}, Block-Decoupling, and \texorpdfstring{$\COP_4$}{C\_4}}\label{sec:psd-nn}
 
 For $n \ge 2$, let $c_n := -\cos \gamma_n = \max\{\langle -P, N \rangle : P \in \PSD_n,\ N \in \NN_n,\ \|P\|_F = \|N\|_F = 1\}$.
-Since $\PSD_n$ and $\NN_n$ are self-dual cones in $\Sym_n$, they are acute.
-Moreover, taking $P_0 = \frac{1}{2}\begin{psmallmatrix}1 & -1\\ -1 & 1\end{psmallmatrix}$ and $N_0 = \frac{1}{\sqrt{2}}\begin{psmallmatrix}0 & 1\\ 1 & 0\end{psmallmatrix}$ padded with zeros shows $c_n \ge 1/\sqrt{2} > 0$, while $\PSD_n + \NN_n \subseteq \COP_n$ is closed and pointed (since $\COP_n \cap (-\COP_n) = \{0\}$), so $c_n < 1$.
+Since $\PSD_n$ and $\NN_n$ are self-dual cones in $\Sym_n$, they are closed and acute.
+Moreover, $\PSD_n \cap (-\NN_n) = \{0\}$: if $P \in \PSD_n$ satisfies $P \le 0$ entrywise, then $P_{ii} = 0$ for every $i$ and hence $P = 0$.
+Two basic facts follow immediately in finite dimension:
+first, the supremum defining $c_n$ is attained on the compact product of unit spheres in $\PSD_n$ and $\NN_n$, and Cauchy-Schwarz equality $\langle -P, N \rangle = 1$ would force $P = -N \in \PSD_n \cap (-\NN_n) = \{0\}$, a contradiction, so $c_n < 1$;
+second, $\PSD_n + \NN_n$ is closed (if $P_k + N_k \to Z$ with $t_k := \|P_k\|_F + \|N_k\|_F \to \infty$, then along a subsequence $P_k/t_k \to \hat{P} \in \PSD_n$ and $N_k/t_k \to \hat{N} \in \NN_n$ with $\|\hat{P}\|_F + \|\hat{N}\|_F = 1$ and $\hat{P} + \hat{N} = 0$, contradicting $\PSD_n \cap (-\NN_n) = \{0\}$; hence $P_k, N_k$ remain bounded and admit convergent subsequences).
+Taking $P_0 = \frac{1}{2}\begin{psmallmatrix}1 & -1\\ -1 & 1\end{psmallmatrix}$ and $N_0 = \frac{1}{\sqrt{2}}\begin{psmallmatrix}0 & 1\\ 1 & 0\end{psmallmatrix}$ padded with zeros shows $c_n \ge 1/\sqrt{2} > 0$, so $c_n \in [1/\sqrt{2}, 1)$.
 For any $A \in \Sym_n$, denote its entrywise positive and negative parts by $A_+ := \max(A, 0)$ and $A_- := \max(-A, 0)$ (so $A = A_+ - A_-$ with $\langle A_+, A_- \rangle = 0$), and denote its spectral positive and negative parts by $A_+^{\mathrm{spec}} := \proj_{\PSD_n}(A)$ and $A_-^{\mathrm{spec}} := \proj_{\PSD_n}(-A)$ (so $A = A_+^{\mathrm{spec}} - A_-^{\mathrm{spec}}$ with $\langle A_+^{\mathrm{spec}}, A_-^{\mathrm{spec}} \rangle = 0$).
 Note the dual formulas
 \begin{equation}\label{eq:cn-formulas}
@@ -269,8 +298,8 @@ Part (b) is identical with $\PSD_n$ in place of $\NN_n$: for unit $N^* \in \NN_n
 Proposition~\ref{prop:dnn-proj} yields a universal decomposition theorem for all non-pure antipodal pairs in $\PSD_n + \NN_n$.
 
 \begin{theorem}[Universal block-decoupling of antipodal pairs]\label{thm:block-decoupling}
-Let $n \ge 2$ and let $(X, Y)$ be a unit antipodal pair in $\PSD_n + \NN_n$ with decompositions $X = P_1 + N_1$ and $Y = P_2 + N_2$ ($P_i \in \PSD_n$, $N_i \in \NN_n$).
-If $(X, Y)$ is not pure (i.e.\ $P_1 \ne 0$ and $P_2 \ne 0$), then the active vertex sets $V_1 := \{i : (P_1)_{ii} > 0\}$ and $V_2 := \{i : (P_2)_{ii} > 0\}$ are nonempty and disjoint ($V_1 \cap V_2 = \emptyset$).
+Let $n \ge 2$ and let $(X, Y)$ be a unit antipodal pair in $\PSD_n + \NN_n$.
+If $(X, Y)$ is not pure (i.e.\ neither $X$ nor $Y$ belongs to $\PSD_n \cup \NN_n$), then for every decomposition $X = P_1 + N_1$ and $Y = P_2 + N_2$ ($P_i \in \PSD_n$, $N_i \in \NN_n$), the active vertex sets $V_1 := \{i : (P_1)_{ii} > 0\}$ and $V_2 := \{i : (P_2)_{ii} > 0\}$ are nonempty and disjoint ($V_1 \cap V_2 = \emptyset$).
 Consequently, after a simultaneous permutation of rows and columns,
 \[
 X = \cos\alpha\,\hat{P}_1 \oplus \sin\alpha\,\hat{N}_1 \oplus 0, \qquad
@@ -361,11 +390,11 @@ For every integer $n \ge 2$ and every $P \in \PSD_n \setminus \{0\}$ with $\rank
 \begin{equation}\label{eq:rank2-P}
 \frac{\|P_-\|_F}{\|P\|_F} \le \frac{5 + \sqrt{5}}{10} = \sqrt{\frac{3 + \sqrt{5}}{10}}.
 \end{equation}
-Equivalently, for every $n \ge 2$ and every $N \in \NN_n \setminus \{0\}$ having at most $2$ negative eigenvalues,
+Consequently, for every $n \ge 2$ and every $N \in \NN_n \setminus \{0\}$ having at most $2$ negative eigenvalues,
 \begin{equation}\label{eq:rank2-N}
 \frac{s^-(N)}{\|N\|_F^2} \le \frac{3 + \sqrt{5}}{10}.
 \end{equation}
-Equality is attained for every $n \ge 5$ by the $5$-cycle $A(C_5)$ (padded with zeros or blown up) and its rank-$2$ negative spectral part.
+Equality is attained for every $n \ge 5$ by the $5$-cycle $A(C_5)$ (padded with zeros, or blown up via the Kronecker product $A(C_5) \otimes J_k$ for $5k \le n$) and its rank-$2$ negative spectral part.
 \end{theorem}
 
 \begin{proof}
@@ -448,6 +477,7 @@ s^-(N) = \langle -N, P \rangle \le \langle N, P_- \rangle \le \|N\|_F \|P_-\|_F 
 \]
 whence $s^-(N) / \|N\|_F^2 \le c_5^2 = (3 + \sqrt{5})/10$.
 Finally, for the $5$-cycle adjacency matrix $A(C_5)$, the eigenvalues are $2$, $\frac{\sqrt{5}-1}{2}$ (twice), and $-\frac{\sqrt{5}+1}{2}$ (twice), giving $s^-(A(C_5))/\|A(C_5)\|_F^2 = 2\bigl(\frac{\sqrt{5}+1}{2}\bigr)^2 / 10 = \frac{3+\sqrt{5}}{10}$.
+For any Kronecker blow-up $A(C_5) \otimes J_k$ (where $J_k$ is the $k \times k$ all-ones matrix, which has eigenvalues $k$ once and $0$ with multiplicity $k - 1$), the nonzero spectrum of $A(C_5) \otimes J_k$ is simply $k$ times the spectrum of $A(C_5)$, so the ratio $s^-(N)/\|N\|_F^2 = (3+\sqrt{5})/10$ and the number of negative eigenvalues ($q = 2$) are preserved identically.
 \end{proof}
 
 \section{All-Dimension \texorpdfstring{$p \le 3$}{p <= 3} Spectral Bound}\label{sec:p3}
@@ -710,6 +740,12 @@ while $\frac{8}{15} - \frac{3+\sqrt{5}}{10} = \frac{7 - 3\sqrt{5}}{30} > 0$ ($49
 Thus $r(a^*) > r(13/20) > 8/15 > c_5^2$, completing the proof.
 \end{proof}
 
+\begin{remark}[Parameter sharpness of Theorems~\ref{thm:rank2} and~\ref{thm:p3}]\label{rem:sharp-pq}
+Both all-dimension spectral bounds underlying Theorem~\ref{thm:gamma6} are sharp in their signature parameters, explaining why $n = 6$ is the exact ceiling of the $(q \le 2) \lor (p \le 3)$ dichotomy.
+First, in Theorem~\ref{thm:rank2}, the rank hypothesis $q \le 2$ cannot be relaxed to $q \le 3$: the weighted Wagner graph $M_8(a^*)$ in Proposition~\ref{prop:wagner8} has exactly $q = 3$ negative eigenvalues and strictly exceeds $c_5^2$.
+Second, in Theorem~\ref{thm:p3}, the hypothesis $p \le 3$ cannot be relaxed to $p \le 4$ within the spectral relaxation ($\tr N = 0$, $\tr N^3 \ge 0$, $|v_j| \le u_1$): the spectrum $(1, \frac{1}{5}, \frac{1}{5}, \frac{1}{5}, -\frac{4}{5}, -\frac{4}{5})$ has $p = 4$ positive eigenvalues, satisfies $\tr = 1 + \frac{3}{5} - \frac{8}{5} = 0$ and $\tr^3 = 1 + \frac{3}{125} - \frac{128}{125} = 0$, and yields $s^-/\|N\|_F^2 = \frac{32/25}{60/25} = \frac{8}{15} > c_5^2$ (and perturbing $(-\frac{4}{5}, -\frac{4}{5}, 0)$ to $(-\frac{4}{5}+\varepsilon, -\frac{4}{5}+\varepsilon, -2\varepsilon)$ at $\varepsilon = 1/100$ gives $(p, q) = (4, 3)$ still satisfying $\tr = 0$, $\tr^3 > 0$, and $s^-/\|N\|_F^2 > c_5^2$).
+\end{remark}
+
 Finally, we investigate the remaining question $\theta_5 \stackrel{?}{=} \gamma_5$ on the non-$(\PSD_5 + \NN_5)$ extreme rays of $\COP_5$ classified by Hildebrand \cite{Hildebrand2012}.
 For $t \in [0, \pi/5]$, let $S(t) \in \COP_5$ denote the symmetric circulant Hildebrand matrix with first row $(1, -\cos t, \cos 2t, \cos 2t, -\cos t)$; its boundary endpoints are the Horn matrix $S(0) = H$ and the rank-$2$ pentagon matrix $S(\pi/5) \in \PSD_5$.
 
@@ -725,7 +761,8 @@ where
 \dfrac{2\cos^2 t}{1 + 2\cos^2 t + 2\cos^2 2t}, & \dfrac{\pi}{6} \le t \le \dfrac{\pi}{5}.
 \end{cases}
 \]
-In particular, $\rho(t)$ increases strictly from $\rho(0) = \sqrt{7/15}$ at the Horn matrix $H$ (where the unique unit antipodal partner in $\COP_5$ is proportional to $H_{\mathrm{comp}} + 2A(C_5)$, giving angle $\arccos(-\sqrt{7/15}) \approx 133.0887^\circ$) through $\rho(\pi/6) = 1/\sqrt{2}$ ($3\pi/4$) to $\rho(\pi/5) = (5+\sqrt{5})/10$ ($\gamma_5$).
+In particular, $\rho(t)$ increases strictly from $\rho(0) = \sqrt{7/15}$ at the Horn matrix $H$ (where the unique farthest unit matrix in $\COP_5$ is proportional to $H_{\mathrm{comp}} + 2A(C_5)$, giving angle $\arccos(-\sqrt{7/15}) \approx 133.0887^\circ$) through $\rho(\pi/6) = 1/\sqrt{2}$ ($3\pi/4$) to $\rho(\pi/5) = (5+\sqrt{5})/10$ ($\gamma_5$).
+Consequently, for every $t \in [0, \pi/5)$ and every $X \in \COP_5 \setminus \{0\}$ (including every non-$(\PSD_5 + \NN_5)$ copositive matrix $X$), $\angle(X, S(t)) < \gamma_5 \le \theta_5$; thus no strictly non-$(\PSD_5 + \NN_5)$ symmetric Hildebrand matrix $S(t)$ ($t \in [0, \pi/5)$), and in particular not the Horn matrix $H$, can belong to any antipodal pair of $\COP_5$.
 \end{proposition}
 
 \begin{proof}
@@ -789,8 +826,8 @@ All exact algebraic identities and inequalities in Sections~\ref{sec:acute-sum} 
 \begin{enumerate}[label=(\arabic*),leftmargin=2em]
 \item \texttt{verify/verify\_zero\_float.py}: pure integer and exact rational (\texttt{Fraction}) arithmetic in $\Q$, $\Q(\sqrt{5})$, and $\Q(\sqrt{2})$, passing an automated AST audit with $(0, 0, 0)$ floating-point literals, calls, or imports, certifying Theorem~\ref{thm:acute-sum}, the $\COP_4$ mixed family \eqref{eq:c4-mixed}, the degree-$7$ cosine majorant \eqref{eq:magic-H} and all $11$ Bernstein coefficients, every polynomial factorization and endpoint inequality in Theorem~\ref{thm:p3}, the rational Wagner witness $M_8(13/20)$, and the Horn Moreau decomposition.
 \item \texttt{verify/hp\_check.py}: $60$-digit \texttt{mpmath} verification of all constants, dense grid verification of $H(t) \ge F(t)$, direct eigendecomposition of $M_8(a^*)$, and Hildebrand Moreau distances.
-\item \texttt{tests/test\_copositive\_angle.py}: $11$ \texttt{pytest -W error} tests including adversarial negative controls (non-acute cones and $c < 0$ cones breaking Theorem~\ref{thm:acute-sum}, rank-$3$ $M_8(a^*)$ breaking the rank-$2$ bound $c_5$, setting $b_7 = 0$ breaking $H \ge F$, and tightness of $c_5^2$ on $C_5$).
-\item \texttt{lean/CopositiveMaximalAngle.lean}: constructive \texttt{Init}-only Lean~4.36.0 formalization of $23$ theorems compiled with \texttt{-DwarningAsError=true}, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}, and verified via \texttt{AuditAxioms.lean} to depend only on axioms $\subseteq \{\text{\texttt{propext}}, \text{\texttt{Quot.sound}}\}$.
+\item \texttt{tests/test\_copositive\_angle.py}: $12$ \texttt{pytest -W error} tests including adversarial negative controls (non-acute cones, three acute cones, and $c < 0$ cones breaking Theorem~\ref{thm:acute-sum}, Kronecker blow-ups of $C_5$, rank-$3$ $M_8(a^*)$ breaking the rank-$2$ bound $c_5$, setting $b_7 = 0$ breaking $H \ge F$, and tightness of $c_5^2$ on $C_5$).
+\item \texttt{lean/CopositiveMaximalAngle.lean}: constructive \texttt{Init}-only Lean~4.36.0 formalization of $23$ theorems compiled with \texttt{-DwarningAsError=true}, with zero unproven placeholders, and verified via \texttt{AuditAxioms.lean} to depend only on axioms $\subseteq \{\text{\texttt{propext}}, \text{\texttt{Quot.sound}}\}$. Specifically, $3$ theorems formalize the cleared-integer core of Theorem~\ref{thm:acute-sum} (the convex-combination identity eliminating $u + v$, the upper bound, and equality orthogonality $I_p = I_n = 0$), and $20$ theorems formalize all exact algebraic certificates over $\mathbb{Z}$, $\Q(\sqrt{5})$, and $\Q(\sqrt{2})$ (the degree-$7$ majorant coefficients and all $11$ positive Bernstein coefficients with both polynomial factorizations in Theorem~\ref{thm:rank2}; all exact factorizations, cubic identities, switching curves, linear secant bounds, and endpoint evaluations in Theorem~\ref{thm:p3}; the rational Wagner witness $M_8(13/20)$ beating $8/15 > c_5^2$; and the Horn Moreau orthogonality and norm ratio $7/15$). Analytic steps such as Perron-Frobenius, Moreau projection, and the implicit function theorem in Lemma~\ref{lem:support} are proved analytically in Sections~\ref{sec:acute-sum} through~\ref{sec:n6-and-beyond}.
 \end{enumerate}
 
 \begin{thebibliography}{10}
@@ -834,6 +871,16 @@ SIAM Rev.\ \textbf{52} (2010), 593-629.
 A.~Iusem and A.~Seeger,
 \emph{On pairs of vectors achieving the maximal angle of a convex cone},
 Math.\ Program.\ \textbf{104} (2005), 501-523.
+
+\bibitem{SeegerSossa2016a}
+A.~Seeger and D.~Sossa,
+\emph{Critical angles between two convex cones I. General theory},
+TOP \textbf{24} (2016), 44-65.
+
+\bibitem{SeegerSossa2016b}
+A.~Seeger and D.~Sossa,
+\emph{Critical angles between two convex cones II. Special cases},
+TOP \textbf{24} (2016), 66-87.
 
 \bibitem{Zhang2021}
 Q.~Zhang,

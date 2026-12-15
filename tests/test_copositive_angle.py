@@ -53,25 +53,48 @@ def test_theorem_1_random_acute_cones():
 
 
 def test_negative_control_non_acute_cone_breaks_theorem_1():
-    """Adversarial negative control: dropping acuteness violates theta_max(K1 + K2) = theta_max(K1, K2)."""
-    # In R^2, let K1 = cone{(1, 1), (-1, 1)} (obtuse: angle pi/2, actually acute boundary; widen to angle 2*pi/3!)
-    # K1 = cone{(sqrt(3)/2, 1/2), (-sqrt(3)/2, 1/2)}: max internal angle = 2*pi/3 (cos = -1/2 < 0, NOT acute!)
-    # K2 = cone{(0, 1)}: max angle between K1 and K2 is pi/3 (cos = 1/2 > 0, so c(K1, K2) = -1/2 < 0).
-    # Even with c(K1, K2) >= 0: take K1 = cone{(cos 55 deg, sin 55 deg), (-cos 55 deg, sin 55 deg)} (obtuse: 110 deg)
-    # No, angle between (cos 35, sin 35) and (-cos 35, sin 35) is 110 deg!
-    # Take K2 = cone{(0, -1)}? Wait: angle(K1, K2) = 125 deg.
-    # Instead take K1 = cone{(1, 0), (-1/2, sqrt(3)/2)} (angle 120 deg, cos = -1/2, NOT acute!),
-    # K2 = cone{(0, -1)}: angle(K1, K2) = max(90 deg, 150 deg) = 150 deg.
-    # For a clean violation where theta_max(K1 + K2) > theta_max(K1, K2) AND theta_max(K1, K2) >= pi/2:
-    # K1 = cone{(1, 0), (-cos(20 deg), sin(20 deg))} (internal angle 160 deg, NOT acute!),
-    # K2 = cone{(0, -1)}: max angle(K1, K2) = 110 deg < 160 deg = theta_max(K1 + K2)!
+    """Adversarial negative control: dropping acuteness or using 3 cones violates Theorem 1."""
+    # Example 1a: K1 = cone{(1,0), (-cos 20, sin 20)}, K2 = R_+(0,-1).
+    # theta_max(K1, K2) = 110 deg (c = sin 20 > 0), yet K1 + K2 = R^2 (theta_max = 180 deg).
     u1 = np.array([1.0, 0.0])
     u2 = np.array([-math.cos(math.radians(20)), math.sin(math.radians(20))])
     n0 = np.array([0.0, -1.0])
     c_inter = max(-float(np.dot(u1, n0)), -float(np.dot(u2, n0)))
-    assert c_inter > 0  # theta_max(K1, K2) = 110 deg > 90 deg
-    c_sum = -float(np.dot(u1, u2))
-    assert c_sum > c_inter + 0.5  # 160 deg >> 110 deg: Theorem 1 fails without acuteness!
+    assert abs(c_inter - math.sin(math.radians(20))) < 1e-12
+    # Express (-1, 0) as positive combination of u2 and n0: (-cos 20, sin 20) + sin(20)*(0,-1) = (-cos 20, 0)
+    neg_u1 = (u2 + math.sin(math.radians(20)) * n0) / math.cos(math.radians(20))
+    assert np.allclose(neg_u1, -u1, atol=1e-12)
+    assert -float(np.dot(u1, neg_u1)) == 1.0  # 180 deg > 110 deg!
+
+    # Example 1b (pointed K1 + K2): K1 = cone{(1,0), (-cos 30, sin 30)}, K2 = R_+(0,1).
+    # theta_max(K1, K2) = 90 deg (c = 0), K1 + K2 = K1 is pointed with theta_max = 150 deg.
+    v1 = np.array([1.0, 0.0])
+    v2 = np.array([-math.cos(math.radians(30)), math.sin(math.radians(30))])
+    m0 = np.array([0.0, 1.0])
+    assert abs(max(-float(np.dot(v1, m0)), -float(np.dot(v2, m0))) - 0.0) < 1e-12
+    assert abs(math.degrees(math.acos(float(np.dot(v1, v2)))) - 150.0) < 1e-10
+
+    # Example 3 (three acute cones in R^2 at 120 deg): pairwise 120 deg, sum = R^2 (180 deg).
+    rays = [np.array([math.cos(2 * math.pi * k / 3), math.sin(2 * math.pi * k / 3)]) for k in range(3)]
+    assert np.allclose(rays[0] + rays[1] + rays[2], np.zeros(2), atol=1e-12)
+    for i in range(3):
+        for j in range(i + 1, 3):
+            assert abs(float(np.dot(rays[i], rays[j])) + 0.5) < 1e-12
+
+
+def test_c5_kronecker_blowup_equality():
+    """Verify Kronecker blow-ups A(C_5) otimes J_k attain equality in Theorem 4.1 with q = 2."""
+    A5 = np.zeros((5, 5))
+    for i in range(5):
+        A5[i, (i + 1) % 5] = A5[(i + 1) % 5, i] = 1.0
+    c5sq = (3 + math.sqrt(5)) / 10
+    for k in (1, 2, 3):
+        Ak = np.kron(A5, np.ones((k, k)))
+        vals = np.linalg.eigvalsh(Ak)
+        neg = vals[vals < -1e-10]
+        assert len(neg) == 2
+        ratio = float(np.sum(neg ** 2) / np.sum(vals ** 2))
+        assert abs(ratio - c5sq) < 1e-12
 
 
 def test_negative_control_c_negative_breaks_theorem_1():

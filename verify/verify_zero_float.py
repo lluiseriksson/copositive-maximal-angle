@@ -521,6 +521,22 @@ def verify_theorem_5_wagner_and_horn():
     assert D_wagner.is_pos()
     assert (D_wagner - t_rat * t_rat).is_pos()
 
+    # Parameter sharpness witness for Remark 6.3 (p = 4 spectral relaxation)
+    spec_p4 = [Fraction(1), Fraction(1, 5), Fraction(1, 5), Fraction(1, 5), Fraction(-4, 5), Fraction(-4, 5)]
+    assert sum(spec_p4) == 0
+    assert sum(v ** 3 for v in spec_p4) == 0
+    s_neg_p4 = sum(v * v for v in spec_p4 if v < 0)
+    s_tot_p4 = sum(v * v for v in spec_p4)
+    assert s_neg_p4 / s_tot_p4 == Fraction(8, 15)
+    # Perturbed (p=4, q=3) witness with eps = 1/100: tr=0, tr^3 > 0, ratio > c5^2
+    eps = Fraction(1, 100)
+    spec_43 = [Fraction(1), Fraction(1, 5), Fraction(1, 5), Fraction(1, 5),
+               Fraction(-4, 5) + eps, Fraction(-4, 5) + eps, -2 * eps]
+    assert sum(spec_43) == 0
+    assert sum(v ** 3 for v in spec_43) > 0
+    r_43 = sum(v * v for v in spec_43 if v < 0) / sum(v * v for v in spec_43)
+    assert (Q5(r_43) - Q5(Fraction(3, 10), Fraction(1, 10))).is_pos()
+
     # Exact Horn matrix Moreau certificate
     H = [[Fraction(0)] * 5 for _ in range(5)]
     H_comp = [[Fraction(0)] * 5 for _ in range(5)]

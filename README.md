@@ -27,7 +27,7 @@ This repository contains the manuscript and full five-layer independent verifica
 | `paper/main.pdf` | Compiled 18-page PDF manuscript |
 | `verify/verify_zero_float.py` | Pure integer / exact `Fraction` verifier in $\mathbb{Q}$, $\mathbb{Q}(\sqrt{5})$, $\mathbb{Q}(\sqrt{2})$ with AST `(0, 0, 0)` zero-float audit |
 | `verify/hp_check.py` | 60-digit `mpmath` high-precision check (`HP_ALL_PASS`) |
-| `tests/test_copositive_angle.py` | 11 `pytest -W error` tests including adversarial negative controls |
+| `tests/test_copositive_angle.py` | 12 `pytest -W error` tests including adversarial negative controls |
 | `lean/CopositiveMaximalAngle.lean` | Constructive `Init`-only Lean 4.36.0 formalization of 23 theorems |
 | `lean/AuditAxioms.lean` | Axiom audit verifying all 23 theorems depend only on `{propext, Quot.sound}` |
 
