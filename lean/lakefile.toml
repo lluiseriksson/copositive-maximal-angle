@@ -1,0 +1,6 @@
+name = "copositive_maximal_angle"
+defaultTargets = ["CopositiveMaximalAngle"]
+
+[[lean_lib]]
+name = "CopositiveMaximalAngle"
+moreLeanArgs = ["-DwarningAsError=true"]

@@ -1,0 +1,845 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\proj}{proj}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Sym}{\mathcal{S}}
+\newcommand{\PSD}{\mathcal{P}}
+\newcommand{\NN}{\mathcal{N}}
+\newcommand{\COP}{\mathcal{C}}
+\newcommand{\CP}{\mathrm{CP}}
+\newcommand{\DNN}{\mathrm{DNN}}
+
+\title{Maximal Angles of Sums of Acute Cones, the $4 \times 4$ Copositive Cone, and $\mathcal{P}_n + \mathcal{N}_n$ Through Order Six}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve several open problems posed by Hiriart-Urruty and Seeger (2010), Goldberg and Shaked-Monderer (2014), Berman, D\"ur, and Shaked-Monderer (2015), Zhang (2021), and Gourion (2025) on the maximal angle of copositive matrix cones $\COP_n$ and their inner approximation cones $\PSD_n + \NN_n$.
+First, we prove a general Hilbert-space identity: for any two nonzero acute convex cones $K_1, K_2$ whose maximal inter-cone angle is at least $\pi/2$, the maximal angle of the Minkowski sum $K_1 + K_2$ equals the maximal inter-cone angle between $K_1$ and $K_2$, with an explicit characterization of all antipodal pairs.
+Applied to the positive semidefinite cone $\PSD_n$ and the entrywise nonnegative symmetric cone $\NN_n$, this proves $\theta_{\max}(\PSD_n + \NN_n) = \gamma_n$ for every $n \ge 2$, resolving the open question of Goldberg and Shaked-Monderer (2014) and Berman, D\"ur, and Shaked-Monderer (2015) for $\PSD_n + \NN_n$ in all dimensions.
+As immediate consequences we obtain: (i) a five-line proof of Gourion's (2025) result $\theta_{\max}(\COP_3) = 3\pi/4$; (ii) the exact determination $\theta_{\max}(\COP_4) = 3\pi/4$, together with a complete classification of all antipodal pairs in $\COP_3$ and $\COP_4$ via a universal vertex-disjoint block-decoupling theorem that uncovers a one-parameter family of non-pure antipodal pairs in $\COP_4$; and (iii) an automatic doubly nonnegative projection theorem for all extremizers of $\gamma_n$.
+Second, we establish two all-dimension spectral bounds with exact constant $(3 + \sqrt{5})/10$: (a) for every $n \ge 2$ and every rank-at-most-two $P \in \PSD_n$, $\|P_-\|_F / \|P\|_F \le (5 + \sqrt{5})/10$, proved by an explicit degree-$7$ cosine majorant over $\Q(\sqrt{5})$ certified via strictly positive Bernstein expansions; and (b) for every $n \ge 2$ and every trace-zero $N \in \NN_n \setminus \{0\}$ with at most three positive eigenvalues, $s^-(N)/\|N\|_F^2 \le (3 + \sqrt{5})/10$, proved by elementary perturbation lemmas and exact polynomial factorizations.
+Combining these two bounds by pigeonhole ($p + q \le 6 \implies q \le 2$ or $p \le 3$) yields a self-contained proof of $\gamma_5$ and the first exact determination of order six:
+\[
+\theta_{\max}(\PSD_5 + \NN_5) = \gamma_5 = \theta_{\max}(\PSD_6 + \NN_6) = \gamma_6 = \arccos\!\left(-\frac{5 + \sqrt{5}}{10}\right),
+\]
+with every antipodal pair in $\PSD_5 + \NN_5$ and $\PSD_6 + \NN_6$ necessarily pure.
+Finally, we prove that this plateau strictly breaks by $n = 8$ using the weighted Wagner graph (M\"obius ladder) $M_8(a^*)$, which already surpasses the $10$-vertex Petersen graph, and we compute the exact maximal angle in $\COP_5$ from the Horn matrix ($\arccos(-\sqrt{7/15})$) and from the entire symmetric Hildebrand family via Moreau decomposition.
+All algebraic certificates are independently verified with exact zero-float arithmetic in Python, $60$-digit high-precision arithmetic, and a constructive Init-only Lean~4.36.0 formalization.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\Sym_n$ be the real Euclidean space of $n \times n$ real symmetric matrices equipped with the Frobenius inner product $\langle A, B \rangle = \tr(AB)$ and norm $\|A\|_F = \sqrt{\tr(A^2)}$.
+Inside $\Sym_n$, let $\PSD_n$ denote the cone of positive semidefinite matrices, $\NN_n$ the cone of entrywise nonnegative symmetric matrices, $\DNN_n = \PSD_n \cap \NN_n$ the cone of doubly nonnegative matrices, $\COP_n = \{A \in \Sym_n : x^T A x \ge 0 \text{ for all } x \in \R_+^n\}$ the cone of copositive matrices, and $\CP_n = \mathrm{cone}\{xx^T : x \in \R_+^n\}$ its dual cone of completely positive matrices.
+Clearly $\PSD_n + \NN_n \subseteq \COP_n$ for all $n \ge 1$; by Diananda's theorem \cite{Diananda1962}, equality $\COP_n = \PSD_n + \NN_n$ holds if and only if $n \le 4$, whereas for $n \ge 5$ the inclusion is strict, as witnessed by the Horn matrix \cite{HallNewman1963}.
+
+For any nonzero closed convex cone $K$ in a real Hilbert space $\mathcal{H}$, its \emph{maximal angle} is
+\[
+\theta_{\max}(K) := \sup\bigl\{\arccos\langle X, Y \rangle : X, Y \in K,\ \|X\| = \|Y\| = 1\bigr\},
+\]
+and when $\dim \mathcal{H} < \infty$ the supremum is attained; a unit pair $(X, Y) \in K \times K$ attaining $\theta_{\max}(K)$ is called \emph{antipodal} \cite{IusemSeeger2005}.
+For two nonzero cones $K_1, K_2 \subset \mathcal{H}$, we similarly define their maximal inter-cone angle
+\[
+\theta_{\max}(K_1, K_2) := \sup\bigl\{\arccos\langle P, N \rangle : P \in K_1,\ N \in K_2,\ \|P\| = \|N\| = 1\bigr\}.
+\]
+In the matrix setting, write $\theta_n := \theta_{\max}(\COP_n)$ and $\gamma_n := \theta_{\max}(\PSD_n, \NN_n)$. Since $\PSD_n + \NN_n \subseteq \COP_n$, one has
+\begin{equation}\label{eq:chain}
+\gamma_n \le \theta_{\max}(\PSD_n + \NN_n) \le \theta_n \qquad (n \ge 2).
+\end{equation}
+
+In their influential variational study of copositive matrices, Hiriart-Urruty and Seeger \cite{HiriartUrrutySeeger2010} proved that $\theta_2 = 3\pi/4$ and conjectured that $\theta_n = 3\pi/4$ for all $n \ge 2$.
+Goldberg and Shaked-Monderer \cite{GoldbergShakedMonderer2014} disproved this conjecture by constructing strongly regular graph pairs $(P_k, N_k) \in \PSD_{n_k} \times \NN_{n_k}$ with $\lim_{k \to \infty} \angle(P_k, N_k) = \pi$, hence $\lim_{n \to \infty} \gamma_n = \lim_{n \to \infty} \theta_n = \pi$.
+They also proved $\gamma_3 = \gamma_4 = 3\pi/4$, exhibited the $5$-cycle lower bound $\gamma_5 \ge \arccos(-(5+\sqrt{5})/10) > 3\pi/4$, and explicitly raised two open questions \cite[p.~849]{GoldbergShakedMonderer2014}, subsequently highlighted in the survey of Berman, D\"ur, and Shaked-Monderer \cite[Section~3.3, p.~52]{BermanDurShakedMonderer2015}:
+\begin{enumerate}[label=(Q\arabic*),leftmargin=2.8em]
+\item Is $\theta_{\max}(\PSD_n + \NN_n) = \gamma_n$ for all $n \ge 2$, and is $\theta_n = \gamma_n$?
+\item What are the exact values of $\theta_n$, $\theta_{\max}(\PSD_n + \NN_n)$, and $\gamma_n$ for finite $n > 2$?
+\end{enumerate}
+Progress since 2015 has been incremental and dimension-specific.
+Using signomial geometric programming and Lagrange multipliers, Zhang \cite{Zhang2021} proved $\gamma_5 = \arccos(-(5+\sqrt{5})/10)$ and noted that $\theta_{\max}(\PSD_n + \NN_n)$ and $\theta_n$ remained open even for $n = 3$.
+Very recently, Gourion \cite{Gourion2025} established $\theta_3 = 3\pi/4$ and classified all antipodal pairs in $\COP_3$ via a ten-page case analysis, explicitly remarking that his proof does not generalize and that even $n = 4$ would require at least sixteen difficult cases, while $\gamma_n$ for $n \ge 6$ remained unknown.
+
+\subsection{Summary of Main Results}
+
+We resolve the $\PSD_n + \NN_n$ half of (Q1) in complete generality, settle $\theta_4$, $\gamma_6$, and $\theta_{\max}(\PSD_6 + \NN_6)$ exactly, classify all antipodal pairs in $\COP_3$, $\COP_4$, $\PSD_5 + \NN_5$, and $\PSD_6 + \NN_6$, and locate the strict break of the $n=5,6$ plateau by $n = 8$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \textbf{Universal acute-cone sum theorem (Theorem~\ref{thm:acute-sum}).}
+If $K_1, K_2$ are nonzero acute convex cones in any real Hilbert space $\mathcal{H}$ with $c := \sup\{\langle -p, n\rangle / (\|p\|\|n\|) : p \in K_1 \setminus \{0\},\ n \in K_2 \setminus \{0\}\} \in [0, 1]$, then
+\[
+\theta_{\max}(K_1 + K_2) = \theta_{\max}(K_1, K_2) = \arccos(-c),
+\]
+proved in five lines by combining two elementary bounds so that cross terms cancel identically. For $c \in (0, 1)$ we obtain a necessary and sufficient characterization of all antipodal pairs.
+
+\item \textbf{Complete resolution for $\PSD_n + \NN_n$, block-decoupling, and $\theta_4 = 3\pi/4$ (Section~\ref{sec:psd-nn}).}
+Theorem~\ref{thm:acute-sum} immediately proves $\theta_{\max}(\PSD_n + \NN_n) = \gamma_n$ for all $n \ge 2$ (Theorem~\ref{thm:psd-nn-all-n}).
+Combined with Moreau's orthogonal decomposition, it forces every maximizer $(P^*, N^*)$ of $\gamma_n$ to have doubly nonnegative projections $(P^*)_+ \in \DNN_n$ and $(N^*)_+^{\mathrm{spec}} \in \DNN_n$ (Proposition~\ref{prop:dnn-proj}), which in turn implies a universal vertex-disjoint block-decoupling theorem for all non-pure antipodal pairs in $\PSD_n + \NN_n$ (Theorem~\ref{thm:block-decoupling}).
+As corollaries, we obtain a five-line reproof of $\theta_3 = 3\pi/4$ \cite{Gourion2025}, the new exact evaluation $\theta_4 = 3\pi/4$, and a complete classification of all antipodal pairs in $\COP_4$, including a one-parameter family of strictly mixed ($2 \oplus 2$ block-diagonal) antipodal pairs that cannot exist for $n \le 3$ (Corollary~\ref{cor:c3-c4}).
+
+\item \textbf{All-dimension rank-$2$ bound via a degree-$7$ trigonometric majorant (Theorem~\ref{thm:rank2}).}
+For every $n \ge 2$ and every $P \in \PSD_n \setminus \{0\}$ with $\rank(P) \le 2$ (equivalently, every $N \in \NN_n \setminus \{0\}$ with at most $2$ negative eigenvalues),
+\[
+\frac{\|P_-\|_F}{\|P\|_F} \le c_5 := \frac{5 + \sqrt{5}}{10} = \sqrt{\frac{3 + \sqrt{5}}{10}}.
+\]
+The proof reduces the rank-$2$ Gram ratio to a quadratic functional on $S^1$ and certifies it globally via an explicit five-term degree-$7$ cosine polynomial over $\Q(\sqrt{5})$ whose factored quotients have strictly positive degree-$4$ and degree-$5$ Bernstein coefficients.
+
+\item \textbf{All-dimension $p \le 3$ spectral bound (Theorem~\ref{thm:p3}).}
+For every $n \ge 2$ and every trace-zero $N \in \NN_n \setminus \{0\}$ having at most $3$ positive eigenvalues,
+\[
+\frac{s^-(N)}{\|N\|_F^2} \le c_5^2 = \frac{3 + \sqrt{5}}{10}, \qquad s^-(N) := \sum_{\lambda_i(N) < 0} \lambda_i(N)^2.
+\]
+The proof uses two elementary perturbation lemmas (requiring no constraint qualifications) to reduce arbitrary $q$ to two two-variable cases, both settled by exact polynomial factorizations over $\Q(\sqrt{5})$ and an explicit linear secant bound.
+
+\item \textbf{Exact order-six evaluation, strict jump at $n = 8$, and Horn/Hildebrand Moreau distances (Section~\ref{sec:n6-and-beyond}).}
+For $n \le 6$, every symmetric matrix has $p + q \le 6$, hence either $q \le 2$ or $p \le 3$. Theorems~\ref{thm:psd-nn-all-n}, \ref{thm:rank2}, and~\ref{thm:p3} therefore yield a unified proof of $\gamma_5$ and the first exact evaluation at $n = 6$:
+\[
+\theta_{\max}(\PSD_5 + \NN_5) = \gamma_5 = \theta_{\max}(\PSD_6 + \NN_6) = \gamma_6 = \arccos\!\left(-\frac{5 + \sqrt{5}}{10}\right) \approx 136.3531^\circ,
+\]
+with every antipodal pair in $\PSD_5 + \NN_5$ and $\PSD_6 + \NN_6$ strictly pure (Theorem~\ref{thm:gamma6}).
+We then show that the plateau strictly breaks by $n = 8$: the weighted Wagner graph $M_8(a^*)$ yields
+\[
+\gamma_8 \ge \arccos\!\left(-\sqrt{\frac{7 + \sqrt{25 - 16\sqrt{2}}}{16}}\right) \approx 136.9363^\circ > \arccos\!\left(-\sqrt{\frac{8}{15}}\right) > \gamma_6,
+\]
+already surpassing the $10$-vertex Petersen graph (Proposition~\ref{prop:wagner8}).
+Finally, we compute the exact maximal angle in $\COP_5$ from the Horn matrix ($\arccos(-\sqrt{7/15}) \approx 133.0887^\circ$) and from the entire symmetric Hildebrand extreme-ray family $S(t)$ via explicit Moreau projections onto $\CP_5$ (Proposition~\ref{prop:horn-hildebrand}).
+\end{enumerate}
+
+\section{Maximal Angles of Sums of Acute Cones}\label{sec:acute-sum}
+
+A convex cone $K$ in a real Hilbert space $\mathcal{H}$ is called \emph{acute} if $\langle x, y \rangle \ge 0$ for all $x, y \in K$.
+Every self-dual cone (in particular $\PSD_n$ and $\NN_n$) is acute.
+
+\begin{theorem}[Maximal angle of sums of acute cones]\label{thm:acute-sum}
+Let $K_1, K_2$ be nonzero acute convex cones in a real Hilbert space $\mathcal{H}$, and define
+\[
+c := \sup\left\{\frac{-\langle p, n \rangle}{\|p\|\|n\|} : p \in K_1 \setminus \{0\},\ n \in K_2 \setminus \{0\}\right\}.
+\]
+Suppose $c \ge 0$ (equivalently, $\theta_{\max}(K_1, K_2) \ge \pi/2$). Then $c \in [0, 1]$, and for all $X, Y \in (K_1 + K_2) \setminus \{0\}$,
+\begin{equation}\label{eq:acute-bound}
+\frac{-\langle X, Y \rangle}{\|X\|\|Y\|} \le c, \qquad \text{so} \qquad \theta_{\max}(K_1 + K_2) = \theta_{\max}(K_1, K_2) = \arccos(-c).
+\end{equation}
+Moreover, when $c \in (0, 1)$, a pair of unit vectors $X = p_1 + n_1$ and $Y = p_2 + n_2$ ($p_1, p_2 \in K_1$, $n_1, n_2 \in K_2$) attains $-\langle X, Y \rangle = c$ if and only if all of the following hold:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $\langle p_1, p_2 \rangle = 0$ and $\langle n_1, n_2 \rangle = 0$;
+\item $\|p_1\| = \|n_2\|$ and $\|p_2\| = \|n_1\|$;
+\item $\langle p_1, n_1 \rangle + \langle p_2, n_2 \rangle = 0$;
+\item $-\langle p_1, n_2 \rangle = c\|p_1\|\|n_2\|$ and $-\langle p_2, n_1 \rangle = c\|p_2\|\|n_1\|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Cauchy-Schwarz, $c \le 1$, and for all $p \in K_1$ and $n \in K_2$ (including $p = 0$ or $n = 0$),
+\begin{equation}\label{eq:pair-def}
+-\langle p, n \rangle \le c\|p\|\|n\|.
+\end{equation}
+By positive homogeneity, it suffices to consider unit vectors $X = p_1 + n_1$ and $Y = p_2 + n_2$ with $p_1, p_2 \in K_1$ and $n_1, n_2 \in K_2$.
+Set $u := \langle p_1, n_1 \rangle$ and $v := \langle p_2, n_2 \rangle$, so that
+\[
+\|p_1\|^2 + \|n_1\|^2 = \|X\|^2 - 2u = 1 - 2u, \qquad \|p_2\|^2 + \|n_2\|^2 = \|Y\|^2 - 2v = 1 - 2v.
+\]
+Let $I_p := \langle p_1, p_2 \rangle \ge 0$ and $I_n := \langle n_1, n_2 \rangle \ge 0$, where nonnegativity holds because $K_1$ and $K_2$ are acute.
+
+\medskip
+\noindent\emph{Inequality (I).} Since $K_1, K_2$ are convex cones, $P := p_1 + p_2 \in K_1$ and $N := n_1 + n_2 \in K_2$. Applying \eqref{eq:pair-def} and AM-GM gives
+\[
+-\langle P, N \rangle \le c\|P\|\|N\| \le \frac{c}{2}\bigl(\|P\|^2 + \|N\|^2\bigr).
+\]
+Expanding both sides yields
+\begin{align*}
+-(u + v) - \langle p_1, n_2 \rangle - \langle p_2, n_1 \rangle
+&\le \frac{c}{2}\bigl(\|p_1\|^2 + \|n_1\|^2 + \|p_2\|^2 + \|n_2\|^2 + 2I_p + 2I_n\bigr) \\
+&= c - c(u + v) + c(I_p + I_n).
+\end{align*}
+Moving $-(u+v)$ to the right and subtracting $I_p + I_n$ from both sides gives
+\begin{equation}\label{eq:ineq-I}
+-\langle X, Y \rangle \le c + (1 - c)(u + v) - (1 - c)(I_p + I_n).
+\end{equation}
+
+\medskip
+\noindent\emph{Inequality (II).} Applying \eqref{eq:pair-def} to $(p_1, n_2)$ and $(p_2, n_1)$, followed by AM-GM, gives
+\begin{align}
+-\langle X, Y \rangle
+&= -\langle p_1, n_2 \rangle - \langle p_2, n_1 \rangle - (I_p + I_n) \nonumber \\
+&\le c\bigl(\|p_1\|\|n_2\| + \|p_2\|\|n_1\|\bigr) - (I_p + I_n) \nonumber \\
+&\le \frac{c}{2}\bigl(\|p_1\|^2 + \|n_2\|^2 + \|p_2\|^2 + \|n_1\|^2\bigr) - (I_p + I_n) \nonumber \\
+&= c - c(u + v) - (I_p + I_n). \label{eq:ineq-II}
+\end{align}
+
+\medskip
+\noindent\emph{Convex combination.} Taking $c \cdot \eqref{eq:ineq-I} + (1 - c) \cdot \eqref{eq:ineq-II}$ with weights $c \ge 0$ and $1 - c \ge 0$, the $(u + v)$ terms cancel identically:
+\begin{equation}\label{eq:combined}
+-\langle X, Y \rangle \le c - (1 - c^2)(I_p + I_n) \le c,
+\end{equation}
+since $1 - c^2 \ge 0$ and $I_p, I_n \ge 0$. Because $K_1, K_2 \subseteq K_1 + K_2$, the reverse inequality $\theta_{\max}(K_1 + K_2) \ge \theta_{\max}(K_1, K_2)$ is immediate, proving \eqref{eq:acute-bound}.
+
+\medskip
+\noindent\emph{Equality characterization for $c \in (0, 1)$.}
+Since $c > 0$, $1 - c > 0$, and $1 - c^2 > 0$, equality $-\langle X, Y \rangle = c$ in \eqref{eq:combined} holds if and only if $I_p = I_n = 0$ and every step in \eqref{eq:ineq-I} and \eqref{eq:ineq-II} is an equality.
+From \eqref{eq:ineq-II}, this yields $\|p_1\| = \|n_2\|$, $\|p_2\| = \|n_1\|$, $-\langle p_1, n_2 \rangle = c\|p_1\|\|n_2\|$, and $-\langle p_2, n_1 \rangle = c\|p_2\|\|n_1\|$, which are (ii) and (iv).
+Substituting (i), (ii), and (iv) into $-\langle P, N \rangle = c\|P\|\|N\|$ in \eqref{eq:ineq-I} gives
+\[
+-(u + v) + c\bigl(\|p_1\|^2 + \|p_2\|^2\bigr) = c\sqrt{\|p_1\|^2 + \|p_2\|^2}\sqrt{\|n_1\|^2 + \|n_2\|^2} = c\bigl(\|p_1\|^2 + \|p_2\|^2\bigr),
+\]
+which is equivalent to $u + v = 0$, i.e.\ (iii).
+Conversely, if unit vectors $X = p_1 + n_1$ and $Y = p_2 + n_2$ satisfy (i) through (iv), then $2 = \|X\|^2 + \|Y\|^2 = \|p_1\|^2 + \|n_1\|^2 + \|p_2\|^2 + \|n_2\|^2 + 2(u + v) = 2(\|p_1\|^2 + \|p_2\|^2)$, whence $\|p_1\|^2 + \|p_2\|^2 = 1$ and $-\langle X, Y \rangle = -\langle p_1, n_2 \rangle - \langle p_2, n_1 \rangle = c(\|p_1\|^2 + \|p_2\|^2) = c$.
+\end{proof}
+
+\begin{remark}[Sharpness of hypotheses]\label{rem:sharp-hyp}
+Both hypotheses in Theorem~\ref{thm:acute-sum} are essential.
+First, without acuteness, take in $\R^2$ the obtuse cone $K_1 = \mathrm{cone}\{(1,0), (-\cos 20^\circ, \sin 20^\circ)\}$ (internal angle $160^\circ$) and $K_2 = \R_+(0,-1)$: then $\theta_{\max}(K_1, K_2) = 110^\circ > 90^\circ$ ($c > 0$), yet $\theta_{\max}(K_1 + K_2) = 160^\circ > 110^\circ$.
+Second, without $c \ge 0$, take the acute cones $K_1 = \R_+^2$ and $K_2 = \R_+(1,1)$ in $\R^2$: then $\theta_{\max}(K_1, K_2) = 45^\circ$ ($c = -1/\sqrt{2} < 0$), yet $K_1 + K_2 = K_1$ has $\theta_{\max}(K_1 + K_2) = 90^\circ > 45^\circ$.
+\end{remark}
+
+\section{Resolution for \texorpdfstring{$\PSD_n + \NN_n$}{P\_n + N\_n}, Block-Decoupling, and \texorpdfstring{$\COP_4$}{C\_4}}\label{sec:psd-nn}
+
+For $n \ge 2$, let $c_n := -\cos \gamma_n = \max\{\langle -P, N \rangle : P \in \PSD_n,\ N \in \NN_n,\ \|P\|_F = \|N\|_F = 1\}$.
+Since $\PSD_n$ and $\NN_n$ are self-dual cones in $\Sym_n$, they are acute.
+Moreover, taking $P_0 = \frac{1}{2}\begin{psmallmatrix}1 & -1\\ -1 & 1\end{psmallmatrix}$ and $N_0 = \frac{1}{\sqrt{2}}\begin{psmallmatrix}0 & 1\\ 1 & 0\end{psmallmatrix}$ padded with zeros shows $c_n \ge 1/\sqrt{2} > 0$, while $\PSD_n + \NN_n \subseteq \COP_n$ is closed and pointed (since $\COP_n \cap (-\COP_n) = \{0\}$), so $c_n < 1$.
+For any $A \in \Sym_n$, denote its entrywise positive and negative parts by $A_+ := \max(A, 0)$ and $A_- := \max(-A, 0)$ (so $A = A_+ - A_-$ with $\langle A_+, A_- \rangle = 0$), and denote its spectral positive and negative parts by $A_+^{\mathrm{spec}} := \proj_{\PSD_n}(A)$ and $A_-^{\mathrm{spec}} := \proj_{\PSD_n}(-A)$ (so $A = A_+^{\mathrm{spec}} - A_-^{\mathrm{spec}}$ with $\langle A_+^{\mathrm{spec}}, A_-^{\mathrm{spec}} \rangle = 0$).
+Note the dual formulas
+\begin{equation}\label{eq:cn-formulas}
+c_n = \max_{P \in \PSD_n \setminus \{0\}} \frac{\|P_-\|_F}{\|P\|_F}
+    = \max_{N \in \NN_n \setminus \{0\}} \frac{\|N_-^{\mathrm{spec}}\|_F}{\|N\|_F}
+    = \max_{N \in \NN_n \setminus \{0\}} \sqrt{\frac{s^-(N)}{\|N\|_F^2}},
+\end{equation}
+where $s^-(N) := \sum_{\lambda_i(N) < 0} \lambda_i(N)^2 = \|N_-^{\mathrm{spec}}\|_F^2$.
+
+\begin{theorem}[All-dimension resolution for $\PSD_n + \NN_n$]\label{thm:psd-nn-all-n}
+For every integer $n \ge 2$,
+\[
+\theta_{\max}(\PSD_n + \NN_n) = \gamma_n = \arccos(-c_n).
+\]
+In particular, the maximal angle of $\PSD_n + \NN_n$ is always attained at a pure pair $(P, N) \in \PSD_n \times \NN_n$.
+\end{theorem}
+
+\begin{proof}
+Immediate from Theorem~\ref{thm:acute-sum} applied to $K_1 = \PSD_n$ and $K_2 = \NN_n$ in $\mathcal{H} = \Sym_n$, since $c_n \in [1/\sqrt{2}, 1)$.
+\end{proof}
+
+Combining Theorem~\ref{thm:psd-nn-all-n} with Moreau's orthogonal decomposition yields an unexpected structural property of every extremizer of $\gamma_n$.
+
+\begin{proposition}[Automatic doubly nonnegative projection]\label{prop:dnn-proj}
+Let $n \ge 2$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item If $P^* \in \PSD_n \setminus \{0\}$ attains $\|P^*_-\|_F / \|P^*\|_F = c_n$, then its entrywise positive part $(P^*)_+$ is positive semidefinite, i.e.\ $(P^*)_+ \in \DNN_n$.
+\item If $N^* \in \NN_n \setminus \{0\}$ attains $s^-(N^*) / \|N^*\|_F^2 = c_n^2$, then its positive spectral part $(N^*)_+^{\mathrm{spec}}$ is entrywise nonnegative, i.e.\ $(N^*)_+^{\mathrm{spec}} \in \DNN_n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Recall that the dual cone of $K := \PSD_n + \NN_n$ is $K^* = \PSD_n \cap \NN_n = \DNN_n$.
+By Moreau's decomposition for closed convex cones, for any $Y \in K$ with $\|Y\|_F = 1$ we have $-Y = \proj_K(-Y) + \proj_{-\DNN_n}(-Y)$ orthogonally, so
+\[
+\max_{X \in K,\, \|X\|_F = 1} \langle X, -Y \rangle = \|\proj_K(-Y)\|_F = \dist(-Y, -\DNN_n) = \dist(Y, \DNN_n).
+\]
+By Theorem~\ref{thm:psd-nn-all-n}, $\dist(Y, \DNN_n) \le c_n$ for every unit $Y \in \PSD_n + \NN_n$.
+For (a), normalize $\|P^*\|_F = 1$. Since $\DNN_n \subseteq \NN_n$,
+\[
+c_n = \|P^*_-\|_F = \dist(P^*, \NN_n) \le \dist(P^*, \DNN_n) \le c_n.
+\]
+Hence $\dist(P^*, \DNN_n) = \dist(P^*, \NN_n)$. Because the Hilbert-space projection of $P^*$ onto the closed convex cone $\NN_n$ is unique and equals $(P^*)_+$, we must have $(P^*)_+ = \proj_{\DNN_n}(P^*) \in \DNN_n$.
+Part (b) is identical with $\PSD_n$ in place of $\NN_n$: for unit $N^* \in \NN_n$, $c_n = \dist(N^*, \PSD_n) \le \dist(N^*, \DNN_n) \le c_n$, forcing $(N^*)_+^{\mathrm{spec}} = \proj_{\PSD_n}(N^*) \in \DNN_n$.
+\end{proof}
+
+Proposition~\ref{prop:dnn-proj} yields a universal decomposition theorem for all non-pure antipodal pairs in $\PSD_n + \NN_n$.
+
+\begin{theorem}[Universal block-decoupling of antipodal pairs]\label{thm:block-decoupling}
+Let $n \ge 2$ and let $(X, Y)$ be a unit antipodal pair in $\PSD_n + \NN_n$ with decompositions $X = P_1 + N_1$ and $Y = P_2 + N_2$ ($P_i \in \PSD_n$, $N_i \in \NN_n$).
+If $(X, Y)$ is not pure (i.e.\ $P_1 \ne 0$ and $P_2 \ne 0$), then the active vertex sets $V_1 := \{i : (P_1)_{ii} > 0\}$ and $V_2 := \{i : (P_2)_{ii} > 0\}$ are nonempty and disjoint ($V_1 \cap V_2 = \emptyset$).
+Consequently, after a simultaneous permutation of rows and columns,
+\[
+X = \cos\alpha\,\hat{P}_1 \oplus \sin\alpha\,\hat{N}_1 \oplus 0, \qquad
+Y = \cos\alpha\,\hat{N}_2 \oplus \sin\alpha\,\hat{P}_2 \oplus 0,
+\]
+for some $\alpha \in (0, \pi/2)$, where $(\hat{P}_1, \hat{N}_2)$ and $(\hat{P}_2, \hat{N}_1)$ are unit antipodal pairs in $\PSD_{|V_1|} \times \NN_{|V_1|}$ and $\PSD_{|V_2|} \times \NN_{|V_2|}$, respectively, each attaining $\gamma_n$.
+In particular, if $m_n := \min\{k : \gamma_k = \gamma_n\}$ satisfies $2 m_n > n$, then every antipodal pair in $\PSD_n + \NN_n$ is pure.
+\end{theorem}
+
+\begin{proof}
+First observe that non-purity is intrinsic to the pair $(X, Y)$: if $X \in \PSD_n$ (so we may write $X = P_1 + 0$), then Theorem~\ref{thm:acute-sum}(ii) forces $\|P_2\|_F = \|N_1\|_F = 0$ and hence $Y = N_2 \in \NN_n$ (pure); similarly, if $X \in \NN_n$, then $Y \in \PSD_n$.
+Thus $(X, Y)$ is not pure if and only if neither $X$ nor $Y$ lies in $\PSD_n \cup \NN_n$, in which case every decomposition $X = P_1 + N_1$, $Y = P_2 + N_2$ has $P_1, P_2, N_1, N_2$ all nonzero.
+By Theorem~\ref{thm:acute-sum}(i) through (iv) (with $c_n \in (0, 1)$), we have $\langle P_1, P_2 \rangle = \langle N_1, N_2 \rangle = 0$, $\|P_1\|_F = \|N_2\|_F > 0$, $\|P_2\|_F = \|N_1\|_F > 0$, $\langle P_1, N_1 \rangle + \langle P_2, N_2 \rangle = 0$, and $-\langle P_1, N_2 \rangle = c_n \|P_1\|_F \|N_2\|_F$, $-\langle P_2, N_1 \rangle = c_n \|P_2\|_F \|N_1\|_F$.
+Because $N_2 \ge 0$ entrywise,
+\[
+c_n \|P_1\|_F \|N_2\|_F = -\langle P_1, N_2 \rangle \le \langle (P_1)_-, N_2 \rangle \le \|(P_1)_-\|_F \|N_2\|_F \le c_n \|P_1\|_F \|N_2\|_F.
+\]
+Equality forces $\|(P_1)_-\|_F = c_n \|P_1\|_F$ and $N_2 = \frac{1}{c_n}(P_1)_-$. Symmetrically, $\|(P_2)_-\|_F = c_n \|P_2\|_F$ and $N_1 = \frac{1}{c_n}(P_2)_-$.
+Since $\langle N_1, N_2 \rangle = 0$ with $N_1, N_2 \ge 0$, the supports $\supp((P_2)_-) = \supp(N_1)$ and $\supp((P_1)_-) = \supp(N_2)$ are disjoint.
+Hence $P_1 \ge 0$ on $\supp(N_1)$ and $P_2 \ge 0$ on $\supp(N_2)$, which implies $\langle P_1, N_1 \rangle \ge 0$ and $\langle P_2, N_2 \rangle \ge 0$; since their sum vanishes, $\langle P_1, N_1 \rangle = \langle P_2, N_2 \rangle = 0$.
+
+Now consider $A := (P_1)_+ = P_1 + c_n N_2$ and $B := (P_2)_+ = P_2 + c_n N_1$.
+Both $A$ and $B$ belong to $\NN_n$ (indeed to $\DNN_n$ by Proposition~\ref{prop:dnn-proj}), and
+\[
+\langle A, B \rangle = \langle P_1, P_2 \rangle + c_n \langle P_1, N_1 \rangle + c_n \langle N_2, P_2 \rangle + c_n^2 \langle N_2, N_1 \rangle = 0.
+\]
+Since $A$ and $B$ are entrywise nonnegative, $A_{ii} B_{ii} = 0$ for every $i \in \{1, \dots, n\}$.
+Because $A_{ii} = (P_1)_{ii}$ and $B_{ii} = (P_2)_{ii}$, we conclude $V_1 \cap V_2 = \emptyset$.
+For any $P \in \PSD_n$, $P_{ii} = 0$ implies the $i$-th row and column of $P$ vanish identically; hence $P_1$ and $N_2 = \frac{1}{c_n}(P_1)_-$ are supported inside $V_1 \times V_1$, and $P_2$ and $N_1 = \frac{1}{c_n}(P_2)_-$ are supported inside $V_2 \times V_2$.
+Setting $\cos\alpha := \|P_1\|_F = \|N_2\|_F$ and $\sin\alpha := \|P_2\|_F = \|N_1\|_F$ (so $\cos^2\alpha + \sin^2\alpha = \|P_1\|_F^2 + \|N_1\|_F^2 = \|X\|_F^2 = 1$) gives the stated block-diagonal decomposition.
+Finally, each block attains $\gamma_n$, so $|V_1|, |V_2| \ge m_n$, whence $n \ge |V_1| + |V_2| \ge 2 m_n$.
+\end{proof}
+
+We now specialize to $n = 3$ and $n = 4$, where $\COP_n = \PSD_n + \NN_n$ by Diananda's theorem \cite{Diananda1962}.
+For completeness, we include a four-line self-contained proof of $\gamma_3 = \gamma_4 = 3\pi/4$ and its equality characterization (originally in \cite{GoldbergShakedMonderer2014}).
+
+\begin{corollary}[Exact values $\theta_3 = \theta_4 = 3\pi/4$ and antipodal classification]\label{cor:c3-c4}
+We have $\theta_3 = \theta_4 = 3\pi/4$. Moreover:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item Every unit antipodal pair $(X, Y)$ in $\COP_3$ is pure (recovering \cite{Gourion2025}): up to swapping $X, Y$ and simultaneous permutation, $Y = N$ is a unit bipartite zero-diagonal matrix in $\NN_3$ and $X = N_-^{\mathrm{spec}} / \|N_-^{\mathrm{spec}}\|_F$.
+\item A unit pair $(X, Y)$ in $\COP_4$ is antipodal if and only if, up to swapping $X, Y$ and simultaneous permutation, either:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{(Pure pairs)} $Y = N \in \NN_4$ is a unit zero-diagonal bipartite matrix, i.e.\ $N = \begin{psmallmatrix}0 & M \\ M^T & 0\end{psmallmatrix}$ (padded with zeros if supported on fewer than $4$ vertices) with $M \ge 0$, and $X = \sqrt{2}\, N_-^{\mathrm{spec}} = \frac{1}{\sqrt{2}}\begin{psmallmatrix}(MM^T)^{1/2} & -M \\ -M^T & (M^T M)^{1/2}\end{psmallmatrix}$; or
+\item \emph{(Non-pure $2 \oplus 2$ family)} there exists $\alpha \in (0, \pi/2)$ such that
+\begin{equation}\label{eq:c4-mixed}
+X = (\cos\alpha\, P_0) \oplus (\sin\alpha\, N_0), \qquad
+Y = (\cos\alpha\, N_0) \oplus (\sin\alpha\, P_0),
+\end{equation}
+where $P_0 = \frac{1}{2}\begin{psmallmatrix}1 & -1 \\ -1 & 1\end{psmallmatrix}$ and $N_0 = \frac{1}{\sqrt{2}}\begin{psmallmatrix}0 & 1 \\ 1 & 0\end{psmallmatrix}$.
+\end{itemize}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+First we verify $c_3 = c_4 = 1/\sqrt{2}$ and characterize pure extremizers.
+Let $N \in \NN_n \setminus \{0\}$ ($n \le 4$). Replacing $N$ by $N_0 := N - \diag(N)$ satisfies $\langle P, N_0 \rangle \le \langle P, N \rangle$ for all $P \in \PSD_n$ and $\|N_0\|_F \le \|N\|_F$ (strictly if $\diag(N) \ne 0$, since any antipodal $N$ cannot be diagonal).
+Thus any extremizer $N$ of \eqref{eq:cn-formulas} has zero diagonal, so $\tr(N) = 0$ and $\tr(N^3) = \sum_{i,j,k} N_{ij} N_{jk} N_{ki} \ge 0$.
+Let $u_1 \ge \dots \ge u_p > 0$ be the positive eigenvalues of $N$ and $-v_1 \le \dots \le -v_q < 0$ be its negative eigenvalues, with $p + q \le 4$.
+By Perron-Frobenius, $u_1 \ge v_1$.
+If $q = 1$, then $v_1^2 \le u_1^2 \le \sum u_i^2$.
+If $p = 1$, then $\sum v_j = u_1$ implies $\sum v_j^2 \le (\sum v_j)^2 = u_1^2$.
+The only remaining signature for $n \le 4$ is $p = q = 2$: setting $s := u_1 + u_2 = v_1 + v_2 > 0$, the condition $0 \le \tr(N^3) = s(s^2 - 3 u_1 u_2) - s(s^2 - 3 v_1 v_2) = 3s(v_1 v_2 - u_1 u_2)$ gives $u_1 u_2 \le v_1 v_2$, hence $u_1^2 + u_2^2 = s^2 - 2u_1 u_2 \ge s^2 - 2v_1 v_2 = v_1^2 + v_2^2$.
+In all cases $s^-(N) \le \frac{1}{2}\|N\|_F^2$, so $c_3 = c_4 = 1/\sqrt{2}$, and Theorem~\ref{thm:psd-nn-all-n} gives $\theta_3 = \theta_4 = 3\pi/4$.
+
+Equality $s^-(N) = \frac{1}{2}\|N\|_F^2$ forces $\tr(N^3) = 0$ in all three cases (for $q=1$, $v_1 = u_1$ and $u_2=\dots=u_p=0$; for $p=1$, $v_1 = u_1$ and $v_2=\dots=v_q=0$; for $p=q=2$, $u_1 u_2 = v_1 v_2$).
+Because $N$ is entrywise nonnegative with zero diagonal, $\tr(N^3) = 0$ means its support graph $G(N)$ is triangle-free.
+Every triangle-free graph on at most $4$ vertices is bipartite (the smallest triangle-free non-bipartite graph is $C_5$).
+Hence $N$ has bipartite block form $\begin{psmallmatrix}0 & M \\ M^T & 0\end{psmallmatrix}$ (up to permutation and zero padding), whose negative spectral part is $N_-^{\mathrm{spec}} = \frac{1}{2}\begin{psmallmatrix}(MM^T)^{1/2} & -M \\ -M^T & (M^T M)^{1/2}\end{psmallmatrix}$ with $\|N_-^{\mathrm{spec}}\|_F = \frac{1}{\sqrt{2}}\|N\|_F$.
+Conversely, every nonzero bipartite $N \in \NN_n$ has symmetric spectrum (by Coulson-Rushbrooke), hence $s^-(N) = \frac{1}{2}\|N\|_F^2$, so $(\sqrt{2}\, N_-^{\mathrm{spec}}, N)$ attains $3\pi/4$.
+
+For non-pure antipodal pairs, $m_3 = m_4 = 2$.
+By Theorem~\ref{thm:block-decoupling}, $2 m_3 = 4 > 3$ rules out non-pure pairs in $\COP_3$.
+In $\COP_4$, a non-pure pair forces $|V_1| = |V_2| = 2$. In $\PSD_2 \times \NN_2$, any unit antipodal $N \in \NN_2$ has zero diagonal and hence equals $N_0$, whose unique unit antipodal partner in $\PSD_2$ is $\sqrt{2}\,(N_0)_-^{\mathrm{spec}} = P_0$, yielding \eqref{eq:c4-mixed}.
+Conversely, direct computation confirms $\|X\|_F = \|Y\|_F = 1$, $\langle X, Y \rangle = -1/\sqrt{2}$, and for $\alpha \in (0, \pi/2)$ neither $X$ nor $Y$ lies in $\PSD_4 \cup \NN_4$.
+\end{proof}
+
+\section{All-Dimension Rank-2 Bound via a Degree-7 Cosine Majorant}\label{sec:rank2}
+
+We now turn to the golden-ratio threshold
+\[
+c_5 := \frac{5 + \sqrt{5}}{10}, \qquad c_5^2 = \frac{3 + \sqrt{5}}{10}, \qquad \arccos(-c_5) \approx 136.3531^\circ,
+\]
+attained at $n = 5$ by the adjacency matrix $A(C_5)$ of the $5$-cycle and its negative spectral part.
+Our first all-dimension theorem shows that rank-$2$ positive semidefinite matrices of \emph{arbitrary} size $n$ can never exceed $c_5$.
+
+\begin{theorem}[All-dimension rank-$2$ bound]\label{thm:rank2}
+For every integer $n \ge 2$ and every $P \in \PSD_n \setminus \{0\}$ with $\rank(P) \le 2$,
+\begin{equation}\label{eq:rank2-P}
+\frac{\|P_-\|_F}{\|P\|_F} \le \frac{5 + \sqrt{5}}{10} = \sqrt{\frac{3 + \sqrt{5}}{10}}.
+\end{equation}
+Equivalently, for every $n \ge 2$ and every $N \in \NN_n \setminus \{0\}$ having at most $2$ negative eigenvalues,
+\begin{equation}\label{eq:rank2-N}
+\frac{s^-(N)}{\|N\|_F^2} \le \frac{3 + \sqrt{5}}{10}.
+\end{equation}
+Equality is attained for every $n \ge 5$ by the $5$-cycle $A(C_5)$ (padded with zeros or blown up) and its rank-$2$ negative spectral part.
+\end{theorem}
+
+\begin{proof}
+We first prove \eqref{eq:rank2-P}. Since $\rank(P) \le 2$, there exist vectors $x_1, \dots, x_n \in \R^2$ such that $P_{ij} = \langle x_i, x_j \rangle$.
+Write $x_i = r_i (\cos\theta_i, \sin\theta_i)$ with $r_i = \|x_i\|_2 \ge 0$ and $\theta_i \in [0, 2\pi)$ (choosing $\theta_i = 0$ arbitrarily if $r_i = 0$).
+Define the finite nonnegative discrete measure $\mu := \sum_{i=1}^n r_i^2 \delta_{\theta_i}$ on the unit circle $S^1 = \R / 2\pi\mathbb{Z}$.
+Then $P_{ij} = r_i r_j \cos(\theta_i - \theta_j)$, so
+\[
+\|P_-\|_F^2 - c_5^2 \|P\|_F^2 = \iint_{S^1 \times S^1} F(\theta - \phi)\,d\mu(\theta)\,d\mu(\phi),
+\]
+where $F(t) := \cos^2(t)\,\mathbf{1}_{\{\cos t < 0\}} - c_5^2 \cos^2(t)$ is an even $2\pi$-periodic function.
+
+Define the explicit degree-$7$ cosine polynomial
+\begin{equation}\label{eq:magic-H}
+H(t) := -\sum_{m \in \{1,2,3,6,7\}} b_m \cos(mt),
+\end{equation}
+with strictly positive coefficients in $\Q(\sqrt{5})$:
+\begin{equation}\label{eq:magic-bm}
+b_1 = \frac{6 + 2\sqrt{5}}{25}, \quad
+b_2 = \frac{1}{100}, \quad
+b_3 = \frac{17}{200}, \quad
+b_6 = \frac{\sqrt{5} - 2}{50}, \quad
+b_7 = \frac{1}{200}.
+\end{equation}
+(Indeed $b_6 > 0$ since $5 > 4$.)
+For every finite nonnegative measure $\mu$ on $S^1$,
+\begin{equation}\label{eq:H-nsd}
+\iint_{S^1 \times S^1} H(\theta - \phi)\,d\mu(\theta)\,d\mu(\phi)
+= -\sum_{m \in \{1,2,3,6,7\}} b_m \left|\int_{S^1} e^{im\theta}\,d\mu(\theta)\right|^2 \le 0.
+\end{equation}
+Hence \eqref{eq:rank2-P} follows immediately once we show that $H(t) \ge F(t)$ for all $t \in [0, \pi]$.
+
+Substitute $u = \cos t \in [-1, 1]$ and express $H(t) = \widetilde{H}(u) := -\sum_{m} b_m T_m(u)$ in terms of the Chebyshev polynomials $T_m$.
+The inequality $H(t) \ge F(t)$ on $[0, \pi]$ is equivalent to two univariate polynomial inequalities:
+\[
+P_+(u) := \widetilde{H}(u) + c_5^2 u^2 \ge 0 \quad (u \in [0, 1]), \qquad
+P_-(u) := \widetilde{H}(u) - (1 - c_5^2) u^2 \ge 0 \quad (u \in [-1, 0]).
+\]
+Let $u_1 := \cos(2\pi/5) = \frac{\sqrt{5}-1}{4} \in (0, 1)$ and $u_2 := \cos(4\pi/5) = -\frac{\sqrt{5}+1}{4} \in (-1, 0)$.
+Direct polynomial expansion in $\Q(\sqrt{5})[u]$ verifies the exact factorizations
+\begin{align}
+P_+(u) &= (1 - u)(u - u_1)^2\, Q_+(u), \label{eq:Ppos-fac} \\
+P_-(u) &= (u - u_2)^2\, Q_-(u), \label{eq:Pneg-fac}
+\end{align}
+where $Q_+(u)$ has degree $4$ and $Q_-(u)$ has degree $5$.
+Expanding $Q_+(u)$ in the degree-$4$ Bernstein basis on $[0, 1]$,
+\[
+Q_+(u) = \sum_{k=0}^{4} \beta_k^+ \binom{4}{k} u^k (1 - u)^{4 - k},
+\]
+yields the five exact coefficients
+\[
+\beta_0^+ = \frac{1 + 3\sqrt{5}}{50}, \quad
+\beta_1^+ = \frac{3 + \sqrt{5}}{50}, \quad
+\beta_2^+ = \frac{19 - 5\sqrt{5}}{75}, \quad
+\beta_3^+ = \frac{8}{25}, \quad
+\beta_4^+ = \frac{15 + 21\sqrt{5}}{50}.
+\]
+Every $\beta_k^+$ is strictly positive (for $\beta_2^+$, $19^2 = 361 > 125 = 5 \cdot 5^2$), so $Q_+(u) > 0$ for all $u \in [0, 1]$, whence $P_+(u) \ge 0$ on $[0, 1]$.
+
+Similarly, setting $t = -u \in [0, 1]$ and expanding $Q_-(-t)$ in the degree-$5$ Bernstein basis on $[0, 1]$,
+\[
+Q_-(-t) = \sum_{k=0}^{5} \beta_k^- \binom{5}{k} t^k (1 - t)^{5 - k},
+\]
+yields the six exact coefficients
+\begin{align*}
+\beta_0^- &= \frac{9\sqrt{5} - 19}{50}, &
+\beta_1^- &= \frac{9\sqrt{5} - 11}{125}, &
+\beta_2^- &= \frac{5 + 3\sqrt{5}}{125}, \\
+\beta_3^- &= \frac{10\sqrt{5} - 14}{125}, &
+\beta_4^- &= \frac{47\sqrt{5} - 93}{250}, &
+\beta_5^- &= \frac{1 + 5\sqrt{5}}{25}.
+\end{align*}
+Every $\beta_k^-$ is strictly positive ($9^2 \cdot 5 = 405 > 361 = 19^2$; $405 > 121 = 11^2$; $10^2 \cdot 5 = 500 > 196 = 14^2$; $47^2 \cdot 5 = 11045 > 8649 = 93^2$), so $Q_-(u) > 0$ for all $u \in [-1, 0]$, whence $P_-(u) \ge 0$ on $[-1, 0]$.
+This proves $H(t) \ge F(t)$ on $[0, \pi]$ and establishes \eqref{eq:rank2-P}.
+
+To deduce \eqref{eq:rank2-N}, let $N \in \NN_n \setminus \{0\}$ have at most $2$ negative eigenvalues, and set $P := N_-^{\mathrm{spec}} \in \PSD_n$.
+If $P = 0$, then $s^-(N) = 0$. Otherwise $\rank(P) \le 2$, $\|P\|_F^2 = s^-(N) = \langle -N, P \rangle$, and since $N \ge 0$ entrywise, Cauchy-Schwarz together with \eqref{eq:rank2-P} gives
+\[
+s^-(N) = \langle -N, P \rangle \le \langle N, P_- \rangle \le \|N\|_F \|P_-\|_F \le c_5 \|N\|_F \|P\|_F = c_5 \|N\|_F \sqrt{s^-(N)},
+\]
+whence $s^-(N) / \|N\|_F^2 \le c_5^2 = (3 + \sqrt{5})/10$.
+Finally, for the $5$-cycle adjacency matrix $A(C_5)$, the eigenvalues are $2$, $\frac{\sqrt{5}-1}{2}$ (twice), and $-\frac{\sqrt{5}+1}{2}$ (twice), giving $s^-(A(C_5))/\|A(C_5)\|_F^2 = 2\bigl(\frac{\sqrt{5}+1}{2}\bigr)^2 / 10 = \frac{3+\sqrt{5}}{10}$.
+\end{proof}
+
+\section{All-Dimension \texorpdfstring{$p \le 3$}{p <= 3} Spectral Bound}\label{sec:p3}
+
+We complement Theorem~\ref{thm:rank2} with a purely spectral bound controlling matrices with at most $3$ positive eigenvalues and \emph{arbitrarily many} negative eigenvalues.
+
+\begin{theorem}[All-dimension $p \le 3$ spectral bound]\label{thm:p3}
+Let $n \ge 2$ and let $N \in \NN_n \setminus \{0\}$ have zero diagonal and at most $3$ positive eigenvalues. Then
+\begin{equation}\label{eq:p3-bound}
+\frac{s^-(N)}{\|N\|_F^2} \le \frac{3 + \sqrt{5}}{10}.
+\end{equation}
+\end{theorem}
+
+The proof proceeds in two clean steps: first, we reduce arbitrary $q$ to vectors of negative eigenvalue magnitudes with at most three nonzero entries via elementary perturbation lemmas; second, we settle the two resulting two-variable polynomial inequalities over $\Q(\sqrt{5})$.
+
+\begin{lemma}[Support reduction for cubic-constrained quadratic maximization]\label{lem:support}
+Fix $q \ge 1$, $S > 0$, and $C > 0$, and let $v^* = (v_1^*, \dots, v_q^*)$ maximize $\sum_{j=1}^q v_j^2$ over the compact feasible set
+\[
+\mathcal{F}_q(S, C) := \left\{v \in [0, 1]^q : \sum_{j=1}^q v_j = S,\ \sum_{j=1}^q v_j^3 \le C\right\}
+\]
+(assumed nonempty).
+Then $v^*$ has at most two distinct strictly positive entries $0 < a < b \le 1$, and the smaller value $a$ occurs with multiplicity at most $1$.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $\sum_{j=1}^q (v_j^*)^3 < C$.
+If $v^*$ had two entries $0 < x \le y < 1$, replacing $(x, y)$ by $(x - \varepsilon, y + \varepsilon)$ for small $\varepsilon > 0$ preserves $\sum v_j = S$, keeps $v \in [0, 1]^q$ and $\sum v_j^3 < C$, and increases $x^2 + y^2$ by $2\varepsilon(y - x) + 2\varepsilon^2 > 0$, a contradiction.
+Thus $v^*$ has at most one entry in $(0, 1)$, and all other nonzero entries equal $1$, which satisfies the conclusion.
+
+Assume now that $\sum_{j=1}^q (v_j^*)^3 = C$. We establish two local obstructions:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{No triple $0 < x < y < z \le 1$.}
+Suppose $v^*$ contains three entries $0 < x < y < z \le 1$.
+Consider the system $X + Y + Z = x + y + z$, $X^3 + Y^3 + Z^3 = x^3 + y^3 + z^3$ near $(x, y, z)$.
+The Jacobian determinant with respect to $(X, Y)$ is $3(y^2 - x^2) > 0$, so by the implicit function theorem there exist smooth functions $X(Z), Y(Z)$ near $Z = z$ with $X(z) = x$, $Y(z) = y$.
+Differentiating gives $X'(z) + Y'(z) = -1$ and $x^2 X'(z) + y^2 Y'(z) = -z^2$, hence
+\[
+X'(z) = \frac{z^2 - y^2}{y^2 - x^2}, \qquad Y'(z) = \frac{x^2 - z^2}{y^2 - x^2},
+\]
+and therefore
+\begin{align*}
+\left.\frac{1}{2}\frac{d}{dZ}\bigl(X(Z)^2 + Y(Z)^2 + Z^2\bigr)\right|_{Z=z}
+&= \frac{x(z^2 - y^2) + y(x^2 - z^2) + z(y^2 - x^2)}{y^2 - x^2} \\
+&= -\frac{(y - x)(z - y)(z - x)}{y^2 - x^2} < 0.
+\end{align*}
+Decreasing $Z$ from $z$ to $z - \tau$ for small $\tau > 0$ keeps $(X(Z), Y(Z), Z)$ inside $(0, 1)^3$ (even when $z = 1$), preserves $\sum v_j$ and $\sum v_j^3$, and strictly increases $\sum v_j^2$, a contradiction.
+
+\item \emph{No triple $(a, a, b)$ with $0 < a < b \le 1$.}
+Suppose $v^*$ contains two copies of $a$ and one copy of $b$ with $0 < a < b \le 1$.
+Consider the perturbation $(a + \varepsilon,\ a - \varepsilon + \delta,\ b - \delta)$, which identically preserves the sum $2a + b$, and set
+\[
+\Phi(\varepsilon, \delta) := (a + \varepsilon)^3 + (a - \varepsilon + \delta)^3 + (b - \delta)^3 - (2a^3 + b^3).
+\]
+Then $\Phi(0, 0) = 0$, $\Phi_\delta(0, 0) = -3(b^2 - a^2) < 0$, $\Phi_\varepsilon(0, 0) = 0$, and $\Phi_{\varepsilon\varepsilon}(0, 0) = 12a$.
+By the implicit function theorem there exists a unique smooth function $\delta(\varepsilon)$ near $\varepsilon = 0$ with $\Phi(\varepsilon, \delta(\varepsilon)) = 0$, $\delta(0) = \delta'(0) = 0$, and $\delta''(0) = \frac{4a}{b^2 - a^2}$, so
+\[
+\delta(\varepsilon) = \frac{2a}{b^2 - a^2}\,\varepsilon^2 + O(\varepsilon^3) > 0
+\]
+for small $\varepsilon > 0$. Since $\delta(\varepsilon) > 0$, all three entries remain in $(0, 1)$ (even when $b = 1$), while the sum of squares changes by
+\[
+2\varepsilon^2 - 2(b - a)\delta(\varepsilon) + O(\varepsilon^3)
+= 2\varepsilon^2\left(1 - \frac{2a(b - a)}{b^2 - a^2}\right) + O(\varepsilon^3)
+= 2\varepsilon^2\,\frac{b - a}{b + a} + O(\varepsilon^3) > 0,
+\]
+contradicting maximality of $v^*$.
+\end{enumerate}
+By (a), $v^*$ has at most two distinct positive values $0 < a < b \le 1$; by (b), the smaller value $a$ appears at most once.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p3}]
+Let $u_1 \ge u_2 \ge u_3 \ge 0$ be the positive eigenvalues of $N$ (padded with zeros if $N$ has fewer than $3$ positive eigenvalues), and let $-v_1 \le \dots \le -v_q < 0$ be its negative eigenvalues.
+By Perron-Frobenius, $u_1 = \rho(N) > 0$ and $u_1 \ge v_j$ for all $j$. Rescaling $N$ so that $u_1 = 1$, we have $1 = u_1 \ge u_2 \ge u_3 \ge 0$, $v_j \in [0, 1]$, and from $\tr(N) = 0$ and $\tr(N^3) \ge 0$,
+\[
+\sum_{j=1}^q v_j = S := 1 + u_2 + u_3, \qquad \sum_{j=1}^q v_j^3 \le C := 1 + u_2^3 + u_3^3.
+\]
+Define $\kappa := \frac{c_5^2}{1 - c_5^2} = \frac{3 + \sqrt{5}}{7 - \sqrt{5}} = \frac{13 + 5\sqrt{5}}{22} > 1$ and $\varphi := \frac{1 + \sqrt{5}}{2}$.
+Then \eqref{eq:p3-bound} is equivalent to $\sum_{j=1}^q v_j^2 \le \kappa(1 + u_2^2 + u_3^2)$.
+
+If $s := S - 1 = u_2 + u_3 = 0$, then $u_2 = u_3 = 0$, $\sum v_j = 1$, and $v_j \in [0, 1]$ give $\sum v_j^2 \le \sum v_j = 1 < \kappa$, so \eqref{eq:p3-bound} holds strictly.
+Assume henceforth that $s = u_2 + u_3 \in (0, 2]$.
+Replace $(v_1, \dots, v_q)$ by a maximizer $v^* \in \mathcal{F}_q(S, C)$ of $\sum v_j^2$.
+By Lemma~\ref{lem:support}, the positive entries of $v^*$ consist of $m \ge 1$ copies of $b \in (0, 1]$ and at most one copy of $a \in [0, b)$.
+
+\medskip
+\noindent\emph{Subcase A: $b = 1$.}
+Then $v^*$ has $k \in \{1, 2, 3\}$ copies of $1$ and one entry $a = S - k \in [0, 1)$.
+If $k = 1$, then $a = u_2 + u_3$ and $C \ge 1 + a^3 = 1 + (u_2 + u_3)^3 \ge 1 + u_2^3 + u_3^3 = C$, forcing $u_2 u_3 = 0$ and $\sum (v_j^*)^2 = 1 + u_2^2 = \sum u_i^2 < \kappa \sum u_i^2$.
+If $k = 2$, then $a = u_2 + u_3 - 1 \in [0, 1)$ and the exact cubic identity
+\[
+2 + (u_2 + u_3 - 1)^3 - (1 + u_2^3 + u_3^3) = 3(1 - u_2)(1 - u_3)(u_2 + u_3) \ge 0
+\]
+forces $u_2 = 1$ (since $u_2 + u_3 \ge 1$), whence $a = u_3$ and $\sum (v_j^*)^2 = 2 + u_3^2 = \sum u_i^2 < \kappa \sum u_i^2$.
+If $k = 3$, then $S = 3$ forces $u_2 = u_3 = 1$, $a = 0$, and $\sum (v_j^*)^2 = 3 = \sum u_i^2 < \kappa \sum u_i^2$.
+
+\medskip
+\noindent\emph{Subcase B: $b < 1$ and $m \ge 3$.}
+Here $S = mb + a \ge 3b$, so $b \le S/3$. By Cauchy-Schwarz,
+\[
+\sum_{j=1}^q (v_j^*)^2 = mb^2 + a^2 \le b(mb + a) = bS \le \frac{S^2}{3} = \frac{(1 + u_2 + u_3)^2}{3} \le 1 + u_2^2 + u_3^2 < \kappa(1 + u_2^2 + u_3^2).
+\]
+
+\medskip
+\noindent\emph{Lower bounds on $U_2 := 1 + u_2^2 + u_3^2$.}
+Only $m = 1$ (two entries $(b, a)$) and $m = 2$ (three entries $(b, b, a)$) remain, with $0 \le a \le b \le 1$ and $s = S - 1 > 0$.
+Write $p := u_2 u_3 \ge 0$ and $C^* := \sum (v_j^*)^3 \le C = 1 + u_2^3 + u_3^3$.
+Then $u_2^2 + u_3^2 = s^2 - 2p$ and $u_2^3 + u_3^3 = s^3 - 3sp \ge C^* - 1$.
+From $p \le s^2/4$ and $3sp \le s^3 - (C^* - 1)$ we obtain two unconditional lower bounds valid for every feasible $(u_2, u_3)$:
+\begin{equation}\label{eq:U2-bounds}
+U_2 \ge 1 + \frac{s^2}{2}, \qquad\text{and}\qquad U_2 \ge 1 + \frac{s^2}{3} + \frac{2(C^* - 1)}{3s}.
+\end{equation}
+Denote $Q^* := \sum (v_j^*)^2$, and set
+\[
+F_A := \kappa\left(1 + \frac{s^2}{2}\right) - Q^*, \qquad
+F_B := \kappa\bigl(3s + s^3 + 2(C^* - 1)\bigr) - 3s\, Q^*.
+\]
+By \eqref{eq:U2-bounds}, $\kappa U_2 - Q^* \ge \max\bigl(F_A,\ \frac{1}{3s} F_B\bigr)$, and note the exact switching identity
+\begin{equation}\label{eq:switch-rel}
+F_B - 3s\, F_A = \frac{\kappa}{2}\bigl(4(C^* - 1) - s^3\bigr).
+\end{equation}
+It therefore suffices to prove $F_A \ge 0$ whenever $4(C^* - 1) \le s^3$ (Region~A) and $F_B \ge 0$ whenever $4(C^* - 1) \ge s^3$ (Region~B).
+
+\medskip
+\noindent\emph{Case 1: $m = 1$, so $v^* = (b, a)$ with $0 \le a \le b \le 1$ and $x := a + b \in (1, 2]$.}
+Set $y := b - a \ge 0$. Then $s = x - 1 \in (0, 1]$, $Q^* = \frac{x^2 + y^2}{2}$, $C^* = \frac{x(x^2 + 3y^2)}{4}$, and
+\[
+4(C^* - 1) - s^3 = x(x^2 + 3y^2) - 4 - (x - 1)^3 = 3\bigl(x y^2 + x^2 - x - 1\bigr) = 3\bigl(x y^2 + (x - \varphi)(x + \varphi^{-1})\bigr).
+\]
+In Region~A, $x y^2 \le 1 + x - x^2$, which forces $x \in (1, \varphi]$ and $y^2 \le \frac{1 + x - x^2}{x}$.
+Since $F_{1A}(x, y) = \kappa(1 + \frac{(x-1)^2}{2}) - \frac{x^2 + y^2}{2}$ is decreasing in $y^2$,
+\[
+x\, F_{1A}(x, y) \ge x\, F_{1A}\!\left(x, \sqrt{\tfrac{1 + x - x^2}{x}}\right) = (\varphi - x)\, q_{1A}(x),
+\]
+where exact division in $\Q(\sqrt{5})[x]$ gives the strictly concave quadratic
+\[
+q_{1A}(x) = -\frac{5\sqrt{5} - 9}{44}\, x^2 + \frac{3\sqrt{5} - 1}{11}\, x + \frac{1 - \sqrt{5}}{4}.
+\]
+Its endpoint values on $[1, \varphi]$ are $q_{1A}(1) = \frac{4 - \sqrt{5}}{11} > 0$ and $q_{1A}(\varphi) = \frac{20 - 5\sqrt{5}}{22} > 0$, so $q_{1A}(x) > 0$ on $[1, \varphi]$ and hence $F_{1A}(x, y) \ge 0$ throughout Region~A.
+
+In Region~B, $x y^2 \ge 1 + x - x^2$, and expanding $F_{1B}(x, y)$ in $y^2$ gives
+\[
+F_{1B}(x, y) = F_{1B}(x, 0) + \left(\frac{3}{2} + \frac{15\sqrt{5} - 27}{44}\, x\right) y^2.
+\]
+Because $15\sqrt{5} > 27$ ($1125 > 729$), the coefficient of $y^2$ is strictly positive for all $x \ge 0$.
+If $x \le \varphi$, then $y^2 \ge \frac{1 + x - x^2}{x}$ gives $F_{1B}(x, y) \ge F_{1B}\!\left(x, \sqrt{\frac{1+x-x^2}{x}}\right) = 3(x-1) F_{1A}\!\left(x, \sqrt{\frac{1+x-x^2}{x}}\right) \ge 0$ by \eqref{eq:switch-rel} and the Region~A bound.
+If $x \in [\varphi, 2]$, then $y^2 \ge 0$ gives
+\[
+F_{1B}(x, y) \ge F_{1B}(x, 0) = \frac{15\sqrt{5} - 27}{44}\,(x - \varphi)\bigl(x - (3 + \sqrt{5})\bigr)^2 \ge 0.
+\]
+This completes Case~1.
+
+\medskip
+\noindent\emph{Case 2: $m = 2$, so $v^* = (b, b, a)$ with $0 \le a \le b \le 1$ and $x := 2b + a \in (1, 3]$.}
+Set $y := b - a \in [0, \min(x/2, 3 - x)]$, so $b = \frac{x + y}{3}$, $a = \frac{x - 2y}{3}$, $Q^* = \frac{x^2 + 2y^2}{3}$, $C^* = \frac{x^3}{9} + \frac{2}{3}x y^2 - \frac{2}{9}y^3$, and $s = x - 1 > 0$.
+Write $\mathrm{sw}(a, b) := 4(2b^3 + a^3 - 1) - (2b + a - 1)^3$.
+For fixed $x \in (1, 3]$ and $y \in [0, x/2]$:
+\begin{itemize}[leftmargin=1.5em]
+\item $\frac{\partial}{\partial y}\mathrm{sw} = \frac{8}{3} y(2x - y) \ge 0$, so Region~A ($\mathrm{sw} \le 0$) and Region~B ($\mathrm{sw} \ge 0$) are contiguous intervals in $y$ separated by at most one switching point.
+\item $F_{2A}(x, y) = \kappa(1 + \frac{(x-1)^2}{2}) - \frac{x^2}{3} - \frac{2}{3} y^2$ is strictly decreasing in $y$, so on Region~A its minimum for fixed $x$ occurs at the largest $y$, namely $y = x/2$ ($a = 0$), $y = 3 - x$ ($b = 1$), or $\mathrm{sw} = 0$.
+\item $F_{2B}(x, y) = B_0(x) + \bigl(2 - \frac{40 - 10\sqrt{5}}{33} x\bigr) y^2 - \frac{26 + 10\sqrt{5}}{99} y^3$ has negative $y^3$-coefficient; its derivative in $y$ vanishes at $y = 0$ and at most one positive point where the sign changes from $+$ to $-$ (a local maximum). Therefore, on any subinterval $[y_L, y_R] \subseteq [0, \min(x/2, 3-x)]$, $y \mapsto F_{2B}(x, y)$ attains its minimum at an endpoint $y_L$ or $y_R$.
+\end{itemize}
+We check every boundary of Regions~A and~B:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item \emph{$y = x/2$ ($a = 0$).} Then $v^* = (b, b)$ falls into Case~1, where $F_{1A}, F_{1B} \ge 0$ is already proved.
+\item \emph{$y = 0$ ($a = b$).} Here $\mathrm{sw}(b, b) = 4(3b^3 - 1) - (3b - 1)^3 = -3(1 - b)^2(5b + 1) \le 0$, so $y = 0$ never enters the interior of Region~B (and meets Region~B only at $b = 1$).
+\item \emph{$y = 3 - x$ ($b = 1$, $a \in [0, 1]$).} Here $\mathrm{sw}(a, 1) = 4(1 + a^3) - (1 + a)^3 = 3(1 - a)^2(1 + a) \ge 0$, so $b = 1$ lies in Region~B, and exact expansion gives
+\[
+F_{2B}(a, 1) = \frac{15\sqrt{5} - 27}{22}\bigl(a^3 + a^2 + 2a + 2\bigr) > 0 \qquad \forall a \in [0, 1].
+\]
+\item \emph{The switching curve $\mathrm{sw}(a, b) = 0$ ($0 \le a \le b \le 1$, $2b + a > 1$).}
+By \eqref{eq:switch-rel}, $F_{2B} = 3s F_{2A}$ on $\mathrm{sw} = 0$, so it suffices to prove $F_{2A}(a, b) \ge 0$ on this curve.
+For fixed $a \in [0, 1)$ and $b \in (\frac{1-a}{2}, 1]$,
+\[
+\frac{\partial \mathrm{sw}}{\partial b}(a, b) = 24b^2 - 6(2b + a - 1)^2 = 6(1 - a)(4b + a - 1) > 0,
+\]
+so $\mathrm{sw}(a, b) = 0$ defines a unique root $b^*(a) \in (\frac{1-a}{2}, 1]$.
+Consider the linear secant joining $(0, \varphi/2)$ to $(1, 1)$:
+\[
+b_{\mathrm{hi}}(a) := \frac{1 + \sqrt{5}}{4} + \frac{3 - \sqrt{5}}{4}\, a.
+\]
+Direct polynomial expansion in $\Q(\sqrt{5})[a]$ gives the exact identity
+\[
+\mathrm{sw}\bigl(a, b_{\mathrm{hi}}(a)\bigr) = 6(\sqrt{5} - 2)\, a(1 - a)^2 \ge 0 \qquad \forall a \in [0, 1],
+\]
+which by $\partial_b \mathrm{sw} > 0$ implies $b^*(a) \le b_{\mathrm{hi}}(a)$ for every $a \in [0, 1]$.
+Now view $b \mapsto F_{2A}(a, b)$ for fixed $a \in [0, 1]$: it is a strictly convex quadratic in $b$ with leading coefficient $2(\kappa - 1) = \frac{5\sqrt{5} - 9}{11} > 0$ and unique vertex
+\[
+b_{\min}(a) = \frac{\kappa}{2(\kappa - 1)}(1 - a) = \frac{11 + 5\sqrt{5}}{4}(1 - a).
+\]
+\begin{itemize}[leftmargin=1.5em]
+\item If $a \in [0, 4/5]$, then $b_{\min}(a) \ge b_{\min}(4/5) = \frac{11 + 5\sqrt{5}}{20} > 1 \ge b_{\mathrm{hi}}(a) \ge b^*(a)$ (since $5\sqrt{5} > 9$). Hence $b \mapsto F_{2A}(a, b)$ is decreasing on $[b^*(a), b_{\mathrm{hi}}(a)]$, giving
+\[
+F_{2A}(a, b^*(a)) \ge F_{2A}(a, b_{\mathrm{hi}}(a)) = \frac{a}{22}\Bigl((16 - 4\sqrt{5}) - (43 - 19\sqrt{5})a\Bigr) \ge 0,
+\]
+because the linear factor decreases from $16 - 4\sqrt{5} > 0$ at $a = 0$ to $15\sqrt{5} - 27 > 0$ at $a = 1$.
+\item If $a \in [4/5, 1]$, then for \emph{every} $b \in \R$,
+\[
+F_{2A}(a, b) \ge F_{2A}(a, b_{\min}(a)) = -\frac{15 + 5\sqrt{5}}{4}\, a^2 + \frac{11 + 5\sqrt{5}}{2}\, a - \frac{95 + 45\sqrt{5}}{44}.
+\]
+This is a strictly concave quadratic in $a$ whose endpoint values on $[4/5, 1]$ are $\frac{39\sqrt{5} - 35}{220} > 0$ at $a = 4/5$ and $\frac{5\sqrt{5} - 9}{22} > 0$ at $a = 1$, hence strictly positive throughout $[4/5, 1]$.
+\end{itemize}
+\end{enumerate}
+This proves $F_{2A} \ge 0$ on Region~A and $F_{2B} \ge 0$ on Region~B, completing Case~2 and Theorem~\ref{thm:p3}.
+\end{proof}
+
+\section{Exact Order-Six Angle, Strict Jump at \texorpdfstring{$n = 8$}{n = 8}, and \texorpdfstring{$\COP_5$}{C\_5} Moreau Geometry}\label{sec:n6-and-beyond}
+
+\begin{theorem}[Exact determination for orders $5$ and $6$]\label{thm:gamma6}
+We have
+\[
+\theta_{\max}(\PSD_5 + \NN_5) = \gamma_5 = \theta_{\max}(\PSD_6 + \NN_6) = \gamma_6 = \arccos\!\left(-\frac{5 + \sqrt{5}}{10}\right).
+\]
+Moreover, every antipodal pair in $\PSD_5 + \NN_5$ and every antipodal pair in $\PSD_6 + \NN_6$ is pure, i.e.\ belongs to $(\PSD_n \times \NN_n) \cup (\NN_n \times \PSD_n)$.
+\end{theorem}
+
+\begin{proof}
+Padding the $5$-cycle adjacency matrix $A(C_5)$ with a zero row and column gives $\gamma_6 \ge \gamma_5 \ge \arccos(-(5+\sqrt{5})/10)$.
+Conversely, let $N \in \NN_n \setminus \{0\}$ ($n \in \{5, 6\}$) be an extremizer of \eqref{eq:cn-formulas}.
+As in the proof of Corollary~\ref{cor:c3-c4}, $N$ has zero diagonal.
+Let $p$ and $q$ be the numbers of strictly positive and strictly negative eigenvalues of $N$.
+Since $p + q \le n \le 6$, either $q \le 2$ or $p \le 3$.
+If $q \le 2$, Theorem~\ref{thm:rank2} gives $s^-(N)/\|N\|_F^2 \le (3 + \sqrt{5})/10$; if $p \le 3$, Theorem~\ref{thm:p3} gives the exact same upper bound.
+Hence $\gamma_5 = \gamma_6 = \arccos(-(5 + \sqrt{5})/10)$, and Theorem~\ref{thm:psd-nn-all-n} gives $\theta_{\max}(\PSD_n + \NN_n) = \gamma_n$ for $n = 5, 6$.
+Finally, since $\gamma_4 = 3\pi/4 < \gamma_5 = \gamma_6$, we have $m_5 = m_6 = 5$, so $2 m_n = 10 > n$ for $n \in \{5, 6\}$, and Theorem~\ref{thm:block-decoupling} implies that every antipodal pair in $\PSD_n + \NN_n$ ($n \in \{5, 6\}$) is pure.
+\end{proof}
+
+We next prove that the $n = 5, 6$ plateau strictly breaks by order $n = 8$, using a weighted M\"obius ladder (Wagner graph) whose negative square energy ratio already surpasses the $10$-vertex Petersen graph ($\sqrt{8/15}$).
+
+\begin{proposition}[Strict plateau break at $n = 8$]\label{prop:wagner8}
+For $a > 0$, let $M_8(a) \in \NN_8$ be the circulant adjacency matrix of the weighted Wagner graph with $8$-cycle edges of weight $1$ and $4$ antipodal chords $\{i, i+4\}$ of weight $a$.
+At the optimal weight
+\[
+a^* := \frac{-1 + \sqrt{25 - 16\sqrt{2}}}{2(\sqrt{2} - 1)} \approx 0.652223,
+\]
+the matrix $M_8(a^*)$ has exactly three negative eigenvalues and satisfies
+\[
+\frac{s^-(M_8(a^*))}{\|M_8(a^*)\|_F^2} = \frac{7 + \sqrt{25 - 16\sqrt{2}}}{16} \approx 0.533770 > \frac{8}{15} > \frac{3 + \sqrt{5}}{10}.
+\]
+Consequently,
+\[
+\theta_8 \ge \theta_{\max}(\PSD_8 + \NN_8) = \gamma_8 \ge \arccos\!\left(-\sqrt{\frac{7 + \sqrt{25 - 16\sqrt{2}}}{16}}\right) \approx 136.9363^\circ > \gamma_6 = \gamma_5.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $M_8(a)$ is circulant with first row $(0, 1, 0, 0, a, 0, 0, 1)$, its discrete Fourier eigenvalues are $\lambda_k = 2\cos(\pi k/4) + (-1)^k a$ for $k = 0, 1, \dots, 7$: namely $2 + a$, $\sqrt{2} - a$ (twice), $a$ (twice), $-\sqrt{2} - a$ (twice), and $-2 + a$.
+For $0 < a < \sqrt{2}$, the negative eigenvalues are precisely $-\sqrt{2} - a$ (multiplicity $2$) and $-2 + a$ (multiplicity $1$), while $\|M_8(a)\|_F^2 = 8(2 + a^2)$. Hence
+\[
+r(a) := \frac{s^-(M_8(a))}{\|M_8(a)\|_F^2} = \frac{2(\sqrt{2} + a)^2 + (2 - a)^2}{8(2 + a^2)} = \frac{8 + 4(\sqrt{2} - 1)a + 3a^2}{8(2 + a^2)}.
+\]
+Differentiating yields
+\[
+r'(a) = -\frac{(\sqrt{2} - 1)a^2 + a - 2(\sqrt{2} - 1)}{2(2 + a^2)^2}.
+\]
+The quadratic numerator is negative at $a = 0$ and equals $\sqrt{2} > 0$ at $a = \sqrt{2}$, so it has a unique positive root $a^* \in (0, \sqrt{2})$ with discriminant $1 + 8(\sqrt{2} - 1)^2 = 25 - 16\sqrt{2} > 0$, which is the unique strict global maximizer of $r(a)$ on $[0, \sqrt{2}]$ and gives $r(a^*) = (7 + \sqrt{25 - 16\sqrt{2}})/16$.
+Even at the nearby rational weight $a = 13/20 < \sqrt{2}$, exact arithmetic in $\Q(\sqrt{2})$ gives $r(13/20) = \frac{889}{2584} + \frac{130}{969}\sqrt{2}$, and clearing denominators by $38760$ yields
+\[
+38760\left(r(13/20) - \frac{8}{15}\right) = 5200\sqrt{2} - 7337 > 0 \quad (2 \cdot 5200^2 = 54080000 > 53831569 = 7337^2),
+\]
+while $\frac{8}{15} - \frac{3+\sqrt{5}}{10} = \frac{7 - 3\sqrt{5}}{30} > 0$ ($49 > 45$).
+Thus $r(a^*) > r(13/20) > 8/15 > c_5^2$, completing the proof.
+\end{proof}
+
+Finally, we investigate the remaining question $\theta_5 \stackrel{?}{=} \gamma_5$ on the non-$(\PSD_5 + \NN_5)$ extreme rays of $\COP_5$ classified by Hildebrand \cite{Hildebrand2012}.
+For $t \in [0, \pi/5]$, let $S(t) \in \COP_5$ denote the symmetric circulant Hildebrand matrix with first row $(1, -\cos t, \cos 2t, \cos 2t, -\cos t)$; its boundary endpoints are the Horn matrix $S(0) = H$ and the rank-$2$ pentagon matrix $S(\pi/5) \in \PSD_5$.
+
+\begin{proposition}[Exact maximal angles from the Horn and symmetric Hildebrand matrices in $\COP_5$]\label{prop:horn-hildebrand}
+For every $t \in [0, \pi/5]$, the maximal angle from $S(t)$ to the full $5 \times 5$ copositive cone $\COP_5$ is
+\[
+\max_{X \in \COP_5 \setminus \{0\}} \angle(X, S(t)) = \arccos\bigl(-\rho(t)\bigr),
+\]
+where
+\[
+\rho(t)^2 = \begin{cases}
+\dfrac{10\cos^2 t + \frac{5}{3}(2\cos 2t - 1)^2}{5 + 10\cos^2 t + 10\cos^2 2t}, & 0 \le t \le \dfrac{\pi}{6}, \\[10pt]
+\dfrac{2\cos^2 t}{1 + 2\cos^2 t + 2\cos^2 2t}, & \dfrac{\pi}{6} \le t \le \dfrac{\pi}{5}.
+\end{cases}
+\]
+In particular, $\rho(t)$ increases strictly from $\rho(0) = \sqrt{7/15}$ at the Horn matrix $H$ (where the unique unit antipodal partner in $\COP_5$ is proportional to $H_{\mathrm{comp}} + 2A(C_5)$, giving angle $\arccos(-\sqrt{7/15}) \approx 133.0887^\circ$) through $\rho(\pi/6) = 1/\sqrt{2}$ ($3\pi/4$) to $\rho(\pi/5) = (5+\sqrt{5})/10$ ($\gamma_5$).
+\end{proposition}
+
+\begin{proof}
+Since $\COP_5^* = \CP_5$, Moreau's orthogonal decomposition implies that for any $Y \in \COP_5 \setminus \{0\}$,
+\[
+\max_{X \in \COP_5,\, \|X\|_F = 1} \frac{\langle -Y, X \rangle}{\|Y\|_F} = \frac{\dist(Y, \CP_5)}{\|Y\|_F},
+\]
+and a matrix $W^* \in \Sym_5$ equals $\proj_{\CP_5}(Y)$ if and only if (i) $W^* \in \CP_5$, (ii) $X^* := W^* - Y \in \COP_5$, and (iii) $\langle W^*, X^* \rangle = 0$ (in which case, since $\langle -Y, X \rangle = \langle X^* - W^*, X \rangle \le \langle X^*, X \rangle \le \|X^*\|_F$ for every unit $X \in \COP_5$, the unique unit maximizer is $X^*/\|X^*\|_F$ whenever $X^* \ne 0$).
+Let $A(C_5)$ be the $5$-cycle adjacency matrix, $A(C_5^c)$ the complement $5$-cycle adjacency matrix, and $H_{\mathrm{comp}} := I_5 + A(C_5) - A(C_5^c) \in \COP_5$ the complementary Horn matrix (which is permutation-similar to $H$ via $i \mapsto 2i \pmod 5$, hence copositive).
+Note that for any $c \ge 0$, the matrix
+\[
+W(c) := 2c\, I_5 + c\, A(C_5^c) = \sum_{i=0}^{4} c\,(e_i + e_{i+2})(e_i + e_{i+2})^T \in \CP_5
+\]
+(indices modulo $5$) is explicitly completely positive, and $\|S(t)\|_F^2 = 5 + 10\cos^2 t + 10\cos^2 2t$.
+
+\smallskip
+\noindent\emph{Case $t \in [\pi/6, \pi/5]$.} Here $0 < \cos 2t \le 1/2$, so $1 - 2\cos 2t \ge 0$. Set
+\[
+W^* := I_5 + (\cos 2t) A(C_5^c) = (1 - 2\cos 2t) I_5 + W(\cos 2t) \in \CP_5.
+\]
+Then $X^* = W^* - S(t) = (\cos t) A(C_5) \in \NN_5 \subseteq \COP_5$, $\langle W^*, X^* \rangle = 0$ (disjoint supports), and $\|X^*\|_F^2 = 10\cos^2 t$, giving $\rho(t)^2 = \frac{2\cos^2 t}{1 + 2\cos^2 t + 2\cos^2 2t}$.
+
+\smallskip
+\noindent\emph{Case $t \in [0, \pi/6]$.} Here $\cos 2t \ge 1/2$. Set $c := \frac{1 + \cos 2t}{3} > 0$ and $W^* := W(c) \in \CP_5$.
+Note that $2c - 1 = \frac{2\cos 2t - 1}{3} \ge 0$ and $c - \cos 2t = -(2c - 1)$. Therefore
+\[
+X^* = W^* - S(t) = (2c - 1) H_{\mathrm{comp}} + \bigl(\cos t - (2c - 1)\bigr) A(C_5).
+\]
+On $[0, \pi/6]$, $\cos t \ge \sqrt{3}/2 > 1/3 \ge 2c - 1 \ge 0$, so $X^* \in \COP_5$ as a nonnegative combination of $H_{\mathrm{comp}} \in \COP_5$ and $A(C_5) \in \NN_5$.
+Moreover,
+\[
+\langle W^*, X^* \rangle = 5(2c)(2c - 1) + 10\cdot 0 \cdot \cos t + 10 c (-(2c - 1)) = 0,
+\]
+and $\|X^*\|_F^2 = 5(2c - 1)^2 + 10\cos^2 t + 10(2c - 1)^2 = 10\cos^2 t + \frac{5}{3}(2\cos 2t - 1)^2$.
+At $t = 0$, $c = 2/3$, $W^* = \frac{4}{3} I_5 + \frac{2}{3} A(C_5^c)$, $X^* = \frac{1}{3} H_{\mathrm{comp}} + \frac{2}{3} A(C_5)$, $\|X^*\|_F^2 = 35/3$, and $\|H\|_F^2 = 25$, yielding $\rho(0)^2 = 7/15$.
+To verify strict monotonicity of $\rho(t)^2$ in $t$, set $w := \cos 2t \in [\frac{\sqrt{5}-1}{4}, 1]$, so that $2\cos^2 t = 1 + w$.
+On $w \in [\frac{\sqrt{5}-1}{4}, \frac{1}{2}]$ ($t \in [\pi/6, \pi/5]$), $\rho^2 = \frac{1 + w}{2 + w + 2w^2}$ has derivative
+\[
+\frac{d}{dw}\left(\frac{1 + w}{2 + w + 2w^2}\right) = \frac{1 - 4w - 2w^2}{(2 + w + 2w^2)^2} < 0,
+\]
+since $4w + 2w^2 \ge (\sqrt{5} - 1) + \frac{3 - \sqrt{5}}{4} = \frac{3\sqrt{5} - 1}{4} > 1$.
+On $w \in [\frac{1}{2}, 1]$ ($t \in [0, \pi/6]$), $\rho^2 = \frac{3(1 + w) + (2w - 1)^2}{3(2 + w + 2w^2)} = \frac{4w^2 - w + 4}{6w^2 + 3w + 6}$ has derivative
+\begin{align*}
+\frac{d}{dw}\left(\frac{4w^2 - w + 4}{6w^2 + 3w + 6}\right)
+&= \frac{(8w - 1)(6w^2 + 3w + 6) - (4w^2 - w + 4)(12w + 3)}{(6w^2 + 3w + 6)^2} \\
+&= \frac{-18(1 - w^2)}{(6w^2 + 3w + 6)^2} \le 0,
+\end{align*}
+which is strictly negative on $[1/2, 1)$. Since $w = \cos 2t$ is strictly decreasing on $[0, \pi/5]$, $\rho(t)$ is strictly increasing on $[0, \pi/5]$.
+\end{proof}
+
+\begin{remark}[Remaining open problems]\label{rem:open}
+Three natural questions remain open.
+First, numerical optimization over $\NN_7$ strongly suggests $\gamma_7 = \gamma_6 = \gamma_5$; in our proof architecture, the only case of $n = 7$ not already covered by Theorems~\ref{thm:rank2} and~\ref{thm:p3} is signature $(p, q) = (4, 3)$.
+Second, numerical search over $\NN_8$ suggests that the weighted Wagner graph $M_8(a^*)$ in Proposition~\ref{prop:wagner8} attains the exact value of $\gamma_8$.
+Third, Proposition~\ref{prop:horn-hildebrand} and numerical alternating projections over $\COP_5$ extreme rays support the conjecture $\theta_5 = \gamma_5 = \arccos(-(5+\sqrt{5})/10)$, though proving $\theta_n = \gamma_n$ (or finding a strict separation $\theta_n > \gamma_n$ for some $n \ge 5$) remains open.
+\end{remark}
+
+\section{Independent Verification Summary}\label{sec:verification}
+
+All exact algebraic identities and inequalities in Sections~\ref{sec:acute-sum} through~\ref{sec:n6-and-beyond} are independently checked in the accompanying MIT-licensed verification repository across four layers:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \texttt{verify/verify\_zero\_float.py}: pure integer and exact rational (\texttt{Fraction}) arithmetic in $\Q$, $\Q(\sqrt{5})$, and $\Q(\sqrt{2})$, passing an automated AST audit with $(0, 0, 0)$ floating-point literals, calls, or imports, certifying Theorem~\ref{thm:acute-sum}, the $\COP_4$ mixed family \eqref{eq:c4-mixed}, the degree-$7$ cosine majorant \eqref{eq:magic-H} and all $11$ Bernstein coefficients, every polynomial factorization and endpoint inequality in Theorem~\ref{thm:p3}, the rational Wagner witness $M_8(13/20)$, and the Horn Moreau decomposition.
+\item \texttt{verify/hp\_check.py}: $60$-digit \texttt{mpmath} verification of all constants, dense grid verification of $H(t) \ge F(t)$, direct eigendecomposition of $M_8(a^*)$, and Hildebrand Moreau distances.
+\item \texttt{tests/test\_copositive\_angle.py}: $11$ \texttt{pytest -W error} tests including adversarial negative controls (non-acute cones and $c < 0$ cones breaking Theorem~\ref{thm:acute-sum}, rank-$3$ $M_8(a^*)$ breaking the rank-$2$ bound $c_5$, setting $b_7 = 0$ breaking $H \ge F$, and tightness of $c_5^2$ on $C_5$).
+\item \texttt{lean/CopositiveMaximalAngle.lean}: constructive \texttt{Init}-only Lean~4.36.0 formalization of $23$ theorems compiled with \texttt{-DwarningAsError=true}, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}, and verified via \texttt{AuditAxioms.lean} to depend only on axioms $\subseteq \{\text{\texttt{propext}}, \text{\texttt{Quot.sound}}\}$.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+
+\bibitem{BermanDurShakedMonderer2015}
+A.~Berman, M.~D\"ur, and N.~Shaked-Monderer,
+\emph{Open problems in the theory of completely positive and copositive matrices},
+Electron.\ J.\ Linear Algebra \textbf{29} (2015), 46-58.
+
+\bibitem{Diananda1962}
+P.~H.~Diananda,
+\emph{On non-negative forms in real variables some or all of which are non-negative},
+Proc.\ Cambridge Philos.\ Soc.\ \textbf{58} (1962), 17-25.
+
+\bibitem{GoldbergShakedMonderer2014}
+F.~Goldberg and N.~Shaked-Monderer,
+\emph{On the maximal angle between copositive matrices},
+Electron.\ J.\ Linear Algebra \textbf{27} (2014), 837-850.
+
+\bibitem{Gourion2025}
+D.~Gourion,
+\emph{The maximal angle between $3 \times 3$ copositive matrices},
+preprint, arXiv:2501.03773, 2025.
+
+\bibitem{HallNewman1963}
+M.~Hall, Jr.\ and M.~Newman,
+\emph{Copositive and completely positive quadratic forms},
+Proc.\ Cambridge Philos.\ Soc.\ \textbf{59} (1963), 329-339.
+
+\bibitem{Hildebrand2012}
+R.~Hildebrand,
+\emph{The extreme rays of the $5 \times 5$ copositive cone},
+Linear Algebra Appl.\ \textbf{437} (2012), 1538-1547.
+
+\bibitem{HiriartUrrutySeeger2010}
+J.-B.~Hiriart-Urruty and A.~Seeger,
+\emph{A variational approach to copositive matrices},
+SIAM Rev.\ \textbf{52} (2010), 593-629.
+
+\bibitem{IusemSeeger2005}
+A.~Iusem and A.~Seeger,
+\emph{On pairs of vectors achieving the maximal angle of a convex cone},
+Math.\ Program.\ \textbf{104} (2005), 501-523.
+
+\bibitem{Zhang2021}
+Q.~Zhang,
+\emph{The maximal angle between $5 \times 5$ positive semidefinite and $5 \times 5$ nonnegative matrices},
+Electron.\ J.\ Linear Algebra \textbf{37} (2021), 698-708.
+
+\end{thebibliography}
+
+\end{document}
