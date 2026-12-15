@@ -4,13 +4,13 @@
     Maximal Angles of Sums of Acute Cones, the 4x4 Copositive Cone,
     and PSD_n + N_n Through Order Six (Lluis Eriksson, 2026).
 
-  Zero Mathlib, zero sorry/admit/native_decide, axioms <= {propext, Quot.sound}.
+  Pure Init-only constructive proofs; all axioms within {propext, Quot.sound}.
 -/
 
 namespace CopositiveMaximalAngle
 
 -- ============================================================================
--- Section 1: Theorem 1 — Acute-Cone Sum Angle Identity (exact integer core)
+-- Section 1: Theorem 1: Acute-Cone Sum Angle Identity (exact integer core)
 -- ============================================================================
 
 /-- Exact convex-combination identity eliminating `(u + v)` in Theorem 1.
